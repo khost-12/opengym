@@ -155,3 +155,14 @@
 
 /* ---- tarjeta para compartir ---- */
 .gb-share canvas { width: 100%; height: auto; aspect-ratio: 1080 / 1350; border-radius: 18px; display: block; margin-bottom: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+
+/* ---- aviso de descarga ---- */
+.gb-deload { border: 1px solid color-mix(in srgb, var(--orange) 40%, transparent); }
+.gb-deload.on { border-color: var(--acc-line); }
+.gb-deload-h { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.gb-deload-h .icn { color: var(--orange); font-size: 20px; }
+.gb-deload.on .gb-deload-h .icn { color: var(--acc); }
+.gb-deload p { color: var(--label-2); font-size: 14px; line-height: 1.45; margin: 8px 0 12px; }
+.gb-deload-b { display: flex; gap: 8px; }
+.gb-deload-b .btn { flex: 1; }
+.gb-link { background: none; border: 0; color: var(--acc); font: inherit; font-size: 14px; padding: 0; cursor: pointer; }

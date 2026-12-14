@@ -48,13 +48,24 @@ export const hasScheme = cfg => Array.isArray(cfg?.repsPlan) && cfg.repsPlan.len
 
 // Arma las series de un ejercicio con esquema. `last` = sets hechos la última vez (o null).
 // Peso de cada serie: el de la misma posición la última vez → weightPlan[i] → cfg.weight.
-export function buildSchemeSets(cfg, last) {
+// `suggest(prev, goal)` (opcional) decide el peso nuevo de cada serie según cómo salió la
+// última vez (lib/smart-progression.js → suggestSet). Devuelve { w, why } o null.
+export function buildSchemeSets(cfg, last, suggest) {
   const plan = cfg.repsPlan
   return plan.map((r, i) => {
     const prev = last?.[i]
-    const w = prev && prev.w > 0 ? prev.w : (cfg.weightPlan?.[i] ?? cfg.weight ?? 0)
-    return { w, r, done: false, goal: r }
+    const s = prev && suggest ? suggest(prev, prev.goal ?? r) : null
+    const w = s ? s.w : prev && prev.w > 0 ? prev.w : (cfg.weightPlan?.[i] ?? cfg.weight ?? 0)
+    return { w, r, done: false, goal: r, ...(s ? { hint: s.why } : {}) }
   })
+}
+
+// Resumen de las sugerencias para mostrar arriba del ejercicio.
+export function schemeHint(sets) {
+  const hints = sets.map(s => s.hint).filter(Boolean)
+  if (!hints.length) return null
+  const uniq = [...new Set(hints)]
+  return uniq.length === 1 ? uniq[0] : sets.map((s, i) => s.hint ? `S${i + 1}: ${s.hint}` : null).filter(Boolean).join(' · ')
 }
 
 // Normaliza la config al guardar: sets = largo del plan, reps = primera serie.

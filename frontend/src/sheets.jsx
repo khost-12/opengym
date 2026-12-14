@@ -7,7 +7,8 @@ import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, workoutVolu
 import { beep, vibrate } from './lib/sound.js'
 import { celebrationLevel } from './lib/confetti.js'
 import { ensureNotifyPermission } from './lib/mobile.js'
-import { hasScheme, buildSchemeSets, parseScheme, schemeLabel, withScheme, parseWeights } from './lib/set-scheme.js'
+import { suggestSet, rirAdjust, incFor, isDeloadActive, deloadSets } from './lib/smart-progression.js'
+import { hasScheme, schemeHint, buildSchemeSets, parseScheme, schemeLabel, withScheme, parseWeights } from './lib/set-scheme.js'
 import { prBuzz, success as hapticSuccess } from './lib/haptics.js'
 import Confetti from './components/Confetti.jsx'
 import ShareCard from './components/ShareCard.jsx'
@@ -807,12 +808,22 @@ export function beginWorkout(routineId, bw) {
   // right weight already on the screen instead of being told about it afterwards. `plan` is
   // kept on the entry purely so the workout can explain the number it chose.
   const entries = (r ? r.ex : []).map(cfg => {
+    const last = lastEntryFor(st, cfg.id)?.sets
+    const inc = incFor(cfg, st.unit)
+    const deload = isDeloadActive(st)
     if (hasScheme(cfg)) {
-      // Gym-Bro: reps y peso por serie; cada serie arrastra su propio peso de la última vez
-      return { id: cfg.id, sg: cfg.sg, target: { ...cfg }, plan: null, sets: buildSchemeSets(cfg, lastEntryFor(st, cfg.id)?.sets) }
+      // Gym-Bro: reps y peso por serie; cada serie sube o no según su RIR de la última vez
+      let sets = buildSchemeSets(cfg, last, (prev, goal) => suggestSet(prev, goal, inc))
+      const hint = schemeHint(sets)
+      if (deload) sets = deloadSets(sets)
+      const plan = deload ? { kind: 'deload', why: ['Semana de descarga: 90 % del peso y una serie menos.'] }
+        : hint ? { kind: 'up', why: [hint] } : null
+      return { id: cfg.id, sg: cfg.sg, target: { ...cfg }, plan, sets }
     }
-    const plan = nextPrescription(st, cfg, r)
-    return { id: cfg.id, sg: cfg.sg, target: { ...cfg }, plan, sets: applyPrescription(buildSets(st, cfg), plan) }
+    let plan = rirAdjust(nextPrescription(st, cfg, r), last, inc)
+    let sets = applyPrescription(buildSets(st, cfg), plan)
+    if (deload) { sets = deloadSets(sets); plan = { kind: 'deload', why: ['Semana de descarga: 90 % del peso y una serie menos.'] } }
+    return { id: cfg.id, sg: cfg.sg, target: { ...cfg }, plan, sets }
   })
   ensureNotifyPermission()
   update(s => {

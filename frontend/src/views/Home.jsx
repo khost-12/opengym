@@ -1,5 +1,6 @@
 import { APP_NAME } from '../lib/brand.js'
 import StreakCard from '../components/StreakCard.jsx'
+import DeloadCard from '../components/DeloadCard.jsx'
 import RoutineCard from '../components/RoutineCard.jsx'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -55,6 +56,7 @@ export default function Home() {
     </div>
 
     <StreakCard S={S} />
+    <DeloadCard />
 
     <div className="card">
       <div className="row between" style={{ marginBottom: 8 }}>
