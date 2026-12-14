@@ -1,0 +1,20 @@
+/* ============================================================================
+   Gym-Bro — capa visual propia: oscuro, minimalista, acento verde.
+   ========================================================================== */
+:root { --gb-ease: cubic-bezier(.2,.8,.2,1); --gb-spring: cubic-bezier(.34,1.56,.64,1); }
+
+/* ---- microinteracción base: todo lo .press se hunde al tocar ---- */
+.press { transition: transform .14s var(--gb-ease), background-color .2s, border-color .2s, opacity .2s; -webkit-tap-highlight-color: transparent; }
+.press:active { transform: scale(.96); }
+@keyframes gb-pop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
+.pop { animation: gb-pop .45s var(--gb-spring) both; }
+
+/* ---- progress ring ---- */
+.pring { position: relative; display: inline-grid; place-items: center; flex: none; }
+.pring svg { position: absolute; inset: 0; }
+.pring-arc { transition: stroke-dashoffset .9s var(--gb-ease); animation: gb-ring-in 1s var(--gb-ease) both; }
+@keyframes gb-ring-in { from { stroke-dashoffset: var(--c); } }
+.pring-in { position: relative; text-align: center; line-height: 1.1; }
+.ring-big { font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ring-sm { font-size: 12px; color: var(--label-2); margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .pring-arc, .pop, .press { animation: none !important; transition: none !important; } }
