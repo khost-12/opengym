@@ -10,6 +10,8 @@ import { useWakeLock } from './lib/wakelock.js'
 import { startFlow } from './sheets.jsx'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
+import Onboarding from './views/Onboarding.jsx'
+import { isOnboarded } from './lib/profile.js'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
 import Toast from './components/Toast.jsx'
@@ -56,6 +58,8 @@ function Shell() {
       </div>
     </div>
   )
+
+  if (authed && !isOnboarded(S)) return <><Onboarding /><Toast /></>
 
   return (
     <>

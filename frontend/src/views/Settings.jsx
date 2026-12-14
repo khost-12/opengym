@@ -9,6 +9,7 @@ import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { MOBILE, shareExport, syncReminder } from '../lib/mobile.js'
 import { loadStarterPlan, confirmSheet, importFromApp } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
+import { bmi, bmiCategory, calories, GOALS, LEVELS } from '../lib/profile.js'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField } from '../components/ui.jsx'
 
 export default function Settings() {
@@ -50,6 +51,8 @@ export default function Settings() {
       <button className="iconbtn" onClick={() => nav('/home')} aria-label={t('Home')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginLeft: 10 }}><h1>{t('Settings')}</h1></div>
     </div>
+
+    <ProfileSection S={S} update={update} />
 
     <Section title={t('Your data')}>
       <Row icon="lock" iconTint="var(--acc)" title={t('All data stays on this phone')} subtitle={t('No account, no cloud — back it up anytime with Export below.')} />
@@ -223,4 +226,21 @@ function MobileReminderCard({ S, update, toast }) {
       )}
     </Section>
   )
+}
+
+// Gym-Bro: resumen del perfil creado en el onboarding, con opción de rehacerlo.
+function ProfileSection({ S, update }) {
+  const p = S.profile
+  if (!p) return null
+  const b = bmi(p.weightKg, p.heightCm)
+  const kc = calories(p)
+  const lbl = (list, v) => list.find(x => x.value === v)?.label || '—'
+  return <Section title="Mi perfil" footer="Altura, edad y objetivo se usan para el IMC y las calorías estimadas.">
+    <Row icon="personCircle" iconTint="var(--acc)" title={p.name} subtitle={`${p.age} años · ${p.heightCm} cm · ${p.weightKg} kg`} />
+    <Row icon="scale" iconTint="var(--teal)" title="IMC" value={b ? `${b} · ${bmiCategory(b)}` : '—'} />
+    <Row icon="flame" iconTint="var(--orange)" title="Calorías meta" value={kc ? `${kc.target} kcal` : '—'} />
+    <Row icon="target" iconTint="var(--blue)" title="Objetivo" value={`${lbl(GOALS, p.goal)} · ${lbl(LEVELS, p.level)}`} />
+    <Row icon="pencil" iconTint="var(--grey)" title="Editar mis datos" accessory="chevron"
+      onClick={() => confirmSheet({ title: '¿Rehacer el onboarding?', message: 'Vas a volver a cargar tus datos. Tus entrenos y rutinas no se tocan.', confirmText: 'Rehacer', onConfirm: () => update(s => { delete s.profile }) })} />
+  </Section>
 }
