@@ -218,6 +218,9 @@ function MobileReminderCard({ S, update, toast }) {
       <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
         <Switch checked={!!S.reminder?.on} onChange={toggle} />
       </Row>
+      <Row icon="timer" iconTint="var(--acc)" title="Avisos en el reloj" subtitle="Descanso terminado y entreno en curso, también en tu smartwatch">
+        <Switch checked={S.watchNotify !== false} onChange={v => update(s => { s.watchNotify = v })} />
+      </Row>
       {S.reminder?.on && (
         <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
           <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}

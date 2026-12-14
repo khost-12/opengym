@@ -66,3 +66,62 @@ export async function shareExport(json, filename) {
   const w = await Filesystem.writeFile({ path: filename, directory: Directory.Cache, data: json, encoding: Encoding.UTF8 })
   await Share.share({ title: filename, url: w.uri })
 }
+
+// ---------------------------------------------------------------------------------------
+// Gym-Bro: avisos para el smartwatch (descanso terminado + entreno en curso). Locales, sin
+// servidor: el reloj espeja las notificaciones del celular. Los objetos los arma lib/notify.js.
+import { CHANNEL, IDS, restNotification, ongoingNotification } from './notify.js'
+
+let channelReady = null
+async function ln() {
+  const { LocalNotifications } = await import('@capacitor/local-notifications')
+  if (!channelReady) channelReady = LocalNotifications.createChannel(CHANNEL).catch(() => {})
+  await channelReady
+  return LocalNotifications
+}
+const watchOn = S => MOBILE && S?.watchNotify !== false
+
+// Pide permiso de notificaciones (Android 13+) la primera vez que arranca un entreno.
+export async function ensureNotifyPermission() {
+  if (!MOBILE) return false
+  try {
+    const L = await ln()
+    let p = await L.checkPermissions()
+    if (p.display !== 'granted') p = await L.requestPermissions()
+    return p.display === 'granted'
+  } catch (e) { return false }
+}
+
+export async function scheduleRestAlert(S, endsAt) {
+  if (!watchOn(S) || !S.active) return
+  try {
+    const L = await ln()
+    await L.cancel({ notifications: [{ id: IDS.rest }] }).catch(() => {})
+    await L.schedule({ notifications: [restNotification(endsAt, S.active, S.unit)] })
+  } catch (e) { /* sin permiso o en la web */ }
+}
+
+export async function cancelRestAlert() {
+  if (!MOBILE) return
+  try { const L = await ln(); await L.cancel({ notifications: [{ id: IDS.rest }] }) } catch (e) { /* */ }
+}
+
+export async function syncOngoing(S, restEndsAt) {
+  if (!MOBILE) return
+  try {
+    const L = await ln()
+    if (!watchOn(S) || !S.active) { await L.cancel({ notifications: [{ id: IDS.ongoing }] }).catch(() => {}); return }
+    await L.schedule({ notifications: [ongoingNotification(S.active, S.unit, restEndsAt)] })
+  } catch (e) { /* */ }
+}
+
+// Gym-Bro: datos del widget de inicio (plugin nativo local "GymBroWidget", ver WidgetPlugin.java)
+import { widgetData } from './widget.js'
+let widgetPlugin = null
+export async function syncWidget(S) {
+  if (!MOBILE) return
+  try {
+    if (!widgetPlugin) { const { registerPlugin } = await import('@capacitor/core'); widgetPlugin = registerPlugin('GymBroWidget') }
+    await widgetPlugin.update({ data: JSON.stringify(widgetData(S)) })
+  } catch (e) { /* widget no disponible */ }
+}

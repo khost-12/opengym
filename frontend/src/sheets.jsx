@@ -6,6 +6,7 @@ import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN,
 import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
 import { beep, vibrate } from './lib/sound.js'
 import { celebrationLevel } from './lib/confetti.js'
+import { ensureNotifyPermission } from './lib/mobile.js'
 import { hasScheme, buildSchemeSets, parseScheme, schemeLabel, withScheme, parseWeights } from './lib/set-scheme.js'
 import { prBuzz, success as hapticSuccess } from './lib/haptics.js'
 import Confetti from './components/Confetti.jsx'
@@ -809,6 +810,7 @@ export function beginWorkout(routineId, bw) {
     const plan = nextPrescription(st, cfg, r)
     return { id: cfg.id, sg: cfg.sg, target: { ...cfg }, plan, sets: applyPrescription(buildSets(st, cfg), plan) }
   })
+  ensureNotifyPermission()
   update(s => {
     s.active = { id: uid(), d: todayISO(), start: Date.now(), routineId, name: r ? r.name : t('Freestyle'), bw: bw || null, cur: 0, entries }
   })

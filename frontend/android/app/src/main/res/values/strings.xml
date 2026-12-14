@@ -4,4 +4,5 @@
     <string name="title_activity_main">Gym-Bro</string>
     <string name="package_name">com.khost12.gymbro</string>
     <string name="custom_url_scheme">com.khost12.gymbro</string>
+    <string name="widget_description">Tu racha, la rutina de hoy y la semana</string>
 </resources>

@@ -8,6 +8,7 @@ import { setLang, useLang } from './lib/i18n.js'
 import { setNav } from './lib/nav.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { startFlow } from './sheets.jsx'
+import { syncOngoing } from './lib/mobile.js'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
 import Onboarding from './views/Onboarding.jsx'
@@ -49,6 +50,8 @@ function Shell() {
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
   // bound to the workout, not to the route — checking Stats mid-session keeps the screen on
   useWakeLock(!!S.active && S.keepAwake !== false)
+  // Gym-Bro: notificación fija "Entrenando…" (la ve el smartwatch); se actualiza en cada serie
+  useEffect(() => { const tm = setTimeout(() => syncOngoing(S, useUI.getState().timer?.endsAt), 400); return () => clearTimeout(tm) }, [S.active, S.watchNotify])
 
   const authed = user || isGuest
   if (!ready && !authed) return (
