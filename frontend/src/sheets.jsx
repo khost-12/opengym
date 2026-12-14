@@ -284,25 +284,31 @@ function ExerciseDetail({ ex, close }) {
   const st = useStore(s => s.S)
   const last = lastEntryFor(st, ex.id)
   const best = bestWeightFor(st, ex.id)
-  return <>
-    <h3 className="capitalize">{ex.n}</h3>
-    <Media ex={ex} />
-    <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>
-      <span className="tag acc">{t(ex.bp)}</span>
-      {ex.tg && <span className="tag"><Icon name="target" />{t(ex.tg)}</span>}
-      <span className="tag"><Icon name="dumbbell" />{t(ex.eq)}</span>
-      {(ex.sm || []).slice(0, 3).map((s, i) => <span key={i} className="tag">{t(s)}</span>)}
+  const steps = instrFor(ex)
+  return <div className="gb-exd">
+    <div className="gb-exd-media"><Media ex={ex} /></div>
+    {ex.gif && <div className="gb-attr">Animación © Gym visual · gymvisual.com</div>}
+    <h3 className="capitalize gb-exd-n">{ex.n}</h3>
+    <div className="gb-exd-mus">
+      <div className="gb-mus main"><span>Principal</span><b className="capitalize">{t(ex.tg || ex.bp)}</b></div>
+      <div className="gb-mus"><span>Grupo</span><b className="capitalize">{t(ex.bp)}</b></div>
+      <div className="gb-mus"><span>Equipo</span><b className="capitalize">{t(ex.eq)}</b></div>
     </div>
+    {(ex.sm || []).length > 0 && <div className="gb-exd-sec"><span className="dim small">Secundarios</span>
+      <div className="gb-chips">{ex.sm.map((m, i) => <span key={i} className="gb-chip capitalize">{t(m)}</span>)}</div></div>}
     {ex.desc && <div className="exnote">{ex.desc}</div>}
-    {best > 0 && <div className="small row" style={{ marginBottom: 6, gap: 5 }}><Icon name="trophy" style={{ fontSize: 14, color: 'var(--yellow)' }} />{t('Best:')} <b className="accent">{fmtNum(best)} {st.unit}</b>{last ? ` · ${t('last')} ${fmtDate(last.d)}: ${last.sets.map(s => setLabel(ex.id, s, last.target)).join(', ')}` : ''}</div>}
-    <Button variant="primary" icon="plus" style={{ margin: '10px 0 4px' }} onClick={() => addToRoutineSheet(ex)}>{t('Add to my plan')}</Button>
+    {best > 0 && <div className="small row" style={{ margin: '12px 0 6px', gap: 5 }}><Icon name="trophy" style={{ fontSize: 14, color: 'var(--yellow)' }} />{t('Best:')} <b className="accent">{fmtNum(best)} {st.unit}</b>{last ? ` · ${t('last')} ${fmtDate(last.d)}: ${last.sets.map(s => setLabel(ex.id, s, last.target)).join(', ')}` : ''}</div>}
+    <Button variant="primary" icon="plus" className="press" style={{ margin: '14px 0 4px', minHeight: 52 }} onClick={() => addToRoutineSheet(ex)}>{t('Add to my plan')}</Button>
     {ex.custom && <div className="row" style={{ gap: 8, marginTop: 8 }}>
       <Button icon="pencil" style={{ flex: 1 }} onClick={() => { close(); customExSheet(ex) }}>{t('Edit')}</Button>
       <Button variant="danger" icon="trash" style={{ flex: 1 }} onClick={() => deleteCustomEx(ex, close)}>{t('Delete')}</Button>
     </div>}
+    {steps.length > 0 && <>
+      <h4 className="sec">Paso a paso{!INSTR_LANGS.includes(getLang()) && <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}> · {t('instructions in English')}</span>}</h4>
+      <ol className="gb-steps">{steps.map((s, i) => <li key={i} style={{ animationDelay: i * 50 + 'ms' }}><span className="gb-step-n">{i + 1}</span><p>{s}</p></li>)}</ol>
+    </>}
     {!isCardio(ex) && <OneRM ex={ex} />}
-    {instrFor(ex).length > 0 &&<><h4 className="sec">{t('How to')}{!INSTR_LANGS.includes(getLang()) && <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}> · {t('instructions in English')}</span>}</h4><ol className="steps-list">{instrFor(ex).map((s, i) => <li key={i}>{s}</li>)}</ol></>}
-  </>
+  </div>
 }
 export const exerciseDetailSheet = ex => ui().openSheet(close => <ExerciseDetail ex={ex} close={close} />)
 

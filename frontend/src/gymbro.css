@@ -111,3 +111,19 @@
 .gb-sec-h { display: flex; align-items: center; justify-content: space-between; margin: 22px 2px 10px; }
 .gb-sec-h h3 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .gb-sec-h button { background: none; border: 0; color: var(--acc); font: inherit; font-size: 15px; cursor: pointer; }
+
+/* ---- ficha de ejercicio (bottom sheet) ---- */
+.gb-exd-media .exmedia { border-radius: 20px; overflow: hidden; background: #fff; }
+.gb-attr { font-size: 11px; color: var(--label-3); text-align: right; margin-top: 4px; }
+.gb-exd-n { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 10px 0 12px; }
+.gb-exd-mus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gb-mus { background: var(--surface-2); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gb-mus span { font-size: 11px; color: var(--label-3); text-transform: uppercase; letter-spacing: .05em; }
+.gb-mus b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gb-mus.main { background: var(--acc-soft); }
+.gb-mus.main b { color: var(--acc); }
+.gb-exd-sec { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.gb-steps { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.gb-steps li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface-2); border-radius: 14px; padding: 12px; animation: gb-in-r .35s var(--gb-ease) both; }
+.gb-steps p { margin: 0; line-height: 1.45; font-size: 15px; }
+.gb-step-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: var(--on-acc, #000); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
