@@ -86,3 +86,28 @@
 .gb-dot.today span { border: 2px dashed var(--acc-line); background: none; }
 .gb-dot.miss span { background: var(--surface-2); opacity: .5; }
 .gb-dot small { font-size: 11px; color: var(--label-3); }
+
+/* ---- cards de rutinas ---- */
+.gb-rcards { display: flex; flex-direction: column; gap: 12px; }
+.gb-rcard { background: var(--surface); border-radius: 22px; padding: 16px; cursor: pointer; border: 1px solid transparent; position: relative; overflow: hidden; }
+.gb-rcard.today { border-color: var(--acc-line); background: linear-gradient(140deg, color-mix(in srgb, var(--acc) 14%, var(--surface)) 0%, var(--surface) 60%); }
+.gb-rcard-head { display: flex; align-items: center; gap: 12px; }
+.gb-rcard-i { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: var(--acc-soft); color: var(--acc); flex: none; }
+.gb-rcard-t { flex: 1; min-width: 0; }
+.gb-rcard-k { font-size: 11px; font-weight: 700; color: var(--acc); text-transform: uppercase; letter-spacing: .08em; }
+.gb-rcard-n { font-size: 20px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-rcard-m { font-size: 13px; color: var(--label-2); margin-top: 1px; }
+.gb-rcard-play { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--acc); color: var(--on-acc, #000); font-size: 20px; display: grid; place-items: center; flex: none; box-shadow: 0 6px 20px var(--acc-line); cursor: pointer; }
+.gb-rcard-stats { display: flex; gap: 16px; margin-top: 14px; font-size: 13px; color: var(--label-2); }
+.gb-rcard-stats b { color: var(--label); font-size: 16px; font-variant-numeric: tabular-nums; margin-right: 2px; }
+.gb-rcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.gb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gb-chip { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--surface-2); color: var(--label); }
+.gb-chip.off { color: var(--label-3); }
+.gb-rcard-ago { font-size: 12px; color: var(--label-3); white-space: nowrap; }
+.gb-hscroll { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+.gb-hscroll::-webkit-scrollbar { display: none; }
+.gb-hscroll > .gb-rcard { flex: 0 0 78%; scroll-snap-align: start; }
+.gb-sec-h { display: flex; align-items: center; justify-content: space-between; margin: 22px 2px 10px; }
+.gb-sec-h h3 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.gb-sec-h button { background: none; border: 0; color: var(--acc); font: inherit; font-size: 15px; cursor: pointer; }

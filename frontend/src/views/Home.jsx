@@ -1,5 +1,6 @@
 import { APP_NAME } from '../lib/brand.js'
 import StreakCard from '../components/StreakCard.jsx'
+import RoutineCard from '../components/RoutineCard.jsx'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -90,6 +91,14 @@ export default function Home() {
         <div style={{ height: 8 }} /><Button onClick={() => nav('/plan')}>{t('Build my own plan')}</Button>
       </div>
     )}
+
+    {S.routines.length > 0 && <>
+      <div className="gb-sec-h"><h3>Tus rutinas</h3><button onClick={() => nav('/plan')}>Ver todas</button></div>
+      <div className="gb-hscroll">
+        {[...S.routines].sort((x, y) => (y.id === routine?.id) - (x.id === routine?.id)).map(r =>
+          <RoutineCard key={r.id} S={S} r={r} today={r.id === routine?.id} onOpen={() => nav('/plan/r/' + r.id)} />)}
+      </div>
+    </>}
 
     <div className="card">
       <div className="row between" style={{ marginBottom: 6 }}>
