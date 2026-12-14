@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+// Gym-Bro: la firma de release vive FUERA del repo. Por defecto en
+// ~/.gymbro/keystore.properties (o la ruta en la variable GYMBRO_KEYSTORE_PROPS) con:
+//   storeFile=C:/Users/vos/.gymbro/gymbro-release.jks
+//   storePassword=...
+//   keyAlias=gymbro
+//   keyPassword=...
+def gymbroProps = new Properties()
+def gymbroPropsFile = file(System.getenv('GYMBRO_KEYSTORE_PROPS') ?: "${System.getProperty('user.home')}/.gymbro/keystore.properties")
+if (gymbroPropsFile.exists()) {
+    gymbroPropsFile.withInputStream { gymbroProps.load(it) }
+}
+
 android {
     namespace "com.khost12.gymbro"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +19,8 @@ android {
         applicationId "com.khost12.gymbro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 4
-        versionName "1.0.0-gymbro"
+        versionCode 5
+        versionName "1.1.0-gymbro"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +28,21 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (gymbroProps['storeFile']) {
+                storeFile file(gymbroProps['storeFile'])
+                storePassword gymbroProps['storePassword']
+                keyAlias gymbroProps['keyAlias']
+                keyPassword gymbroProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (gymbroProps['storeFile']) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

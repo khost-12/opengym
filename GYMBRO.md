@@ -22,7 +22,8 @@ cd android
 ```
 
 El APK queda en `frontend/android/app/build/outputs/apk/debug/app-debug.apk` y pesa unos
-150 MB, porque lleva adentro los 1.324 GIFs para funcionar sin internet.
+60 MB. Lleva adentro las 1.324 animaciones, convertidas a WebP, para funcionar sin internet.
+La primera vez, `npm run build` tarda alrededor de un minuto más porque las convierte.
 
 ## Instalarlo en el celular
 
@@ -35,6 +36,48 @@ El APK queda en `frontend/android/app/build/outputs/apk/debug/app-debug.apk` y p
 
 **Pasando el archivo:** copiá `app-debug.apk` al celular (por cable, Drive o Telegram),
 abrilo y permití **"Instalar apps desconocidas"** para esa app.
+
+## Versión release firmada (se actualiza sin borrar tus datos)
+
+La firma queda **fuera del repo**, en tu carpeta de usuario. Se hace una sola vez, en PowerShell:
+
+```powershell
+mkdir $HOME\.gymbro
+keytool -genkeypair -v -keystore $HOME\.gymbro\gymbro-release.jks -alias gymbro -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Después creá el archivo `$HOME\.gymbro\keystore.properties` con esto, usando las contraseñas que elegiste:
+
+```
+storeFile=C:/Users/TU_USUARIO/.gymbro/gymbro-release.jks
+storePassword=tu_contraseña
+keyAlias=gymbro
+keyPassword=tu_contraseña
+```
+
+Guardá una copia de `gymbro-release.jks` y de las contraseñas en un lugar seguro. Si las
+perdés, no vas a poder actualizar la app sin desinstalarla.
+
+Para compilarla:
+
+```powershell
+cd opengym\frontend
+npm run build
+npx cap sync android
+cd android
+.\gradlew.bat assembleRelease
+```
+
+El APK queda en `android\app\build\outputs\apk\release\app-release.apk`.
+
+**Pasar de debug a release se hace una sola vez y tiene un paso manual,** porque las firmas son distintas:
+
+1. En la app andá a Ajustes y tocá **Exportar copia (JSON)**. Guardá el archivo.
+2. Desinstalá Gym-Bro (la versión debug).
+3. Instalá `app-release.apk`.
+4. Hacé el onboarding rápido y después andá a Ajustes y tocá **Importar copia** para recuperar todo.
+
+De ahí en adelante, cada `app-release.apk` nuevo se instala encima y conserva tus datos.
 
 ## Comandos útiles
 

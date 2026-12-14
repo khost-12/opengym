@@ -4,11 +4,12 @@
 //  2. Valida data/exercises.json contra data/exercises.schema.json (falla el build si no cumple).
 //  3. Copia imágenes y GIFs a public/img y public/gif (Vite los copia a dist/ → APK).
 // Los medios son © Gym visual (https://gymvisual.com/), 180×180, ver NOTICE.md.
-import { existsSync, mkdirSync, readFileSync, readdirSync, copyFileSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, copyFileSync, statSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateSchema } from '../src/lib/schema-validate.js'
+import { webpName } from '../src/lib/media-name.js'
 
 const COMMIT = '7455efae41b330c265e7cd4b78dfa848e7ce5ebd'
 const REPO = 'https://github.com/hasaneyldrm/exercises-dataset'
@@ -44,5 +45,31 @@ const copyDir = (from, to, ext) => {
   return n
 }
 const nImg = copyDir(join(ds, 'images'), join(root, 'public', 'img'), '.jpg')
-const nGif = copyDir(join(ds, 'videos'), join(root, 'public', 'gif'), '.gif')
-console.log(`✓ ${nImg} imágenes y ${nGif} GIFs en public/ (van dentro del APK)`)
+
+// Animaciones: GIF → WebP animado (misma resolución 180×180, ~70 % menos de peso). Se
+// convierte una sola vez; si el .webp ya existe se saltea. GYMBRO_GIF=1 deja los GIF originales.
+const gifDir = join(root, 'public', 'gif')
+mkdirSync(gifDir, { recursive: true })
+const gifs = readdirSync(join(ds, 'videos')).filter(f => f.endsWith('.gif'))
+if (process.env.GYMBRO_GIF === '1') {
+  copyDir(join(ds, 'videos'), gifDir, '.gif')
+  console.log(`✓ ${nImg} imágenes y ${gifs.length} GIFs originales en public/`)
+} else {
+  for (const f of readdirSync(gifDir)) if (f.endsWith('.gif')) rmSync(join(gifDir, f))
+  const sharp = (await import('sharp')).default
+  sharp.concurrency(1)
+  const todo = gifs.filter(f => !existsSync(join(gifDir, webpName(f))))
+  let done = 0
+  const worker = async () => {
+    while (todo.length) {
+      const f = todo.pop()
+      await sharp(join(ds, 'videos', f), { animated: true })
+        .webp({ quality: 60, effort: 4, smartSubsample: true })
+        .toFile(join(gifDir, webpName(f)))
+      if (++done % 200 === 0) console.log(`  … ${done} animaciones convertidas`)
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker))
+  const mb = readdirSync(gifDir).reduce((n, f) => n + statSync(join(gifDir, f)).size, 0) / 1e6
+  console.log(`✓ ${nImg} imágenes y ${gifs.length} animaciones WebP (${mb.toFixed(0)} MB) en public/`)
+}

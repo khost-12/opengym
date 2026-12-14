@@ -1,3 +1,4 @@
+import { animName } from './media-name.js'
 import { EXDB } from './exercises-data.js'
 import { t } from './i18n.js'
 
@@ -32,7 +33,7 @@ export const allExercises = st => [...(st.customEx || []), ...EXDB]
 const IMG_BASE = import.meta.env.VITE_IMG_BASE || 'img/'
 const GIF_BASE = import.meta.env.VITE_GIF_BASE || 'gif/'
 export const imgSrc = ex => IMG_BASE + ex.img
-export const gifSrc = ex => GIF_BASE + ex.gif
+export const gifSrc = ex => GIF_BASE + animName(ex.gif, import.meta.env.VITE_GIF_EXT)
 
 // Cardio exercises log time + speed instead of weight × reps.
 export const isCardio = idOrEx => (typeof idOrEx === 'string' ? EXIDX[idOrEx] : idOrEx)?.bp === 'cardio'
