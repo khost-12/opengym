@@ -1,0 +1,5 @@
+
+# Gym-Bro: dataset y medios descargados por scripts/media.mjs
+.dataset/
+public/img/
+public/gif/
