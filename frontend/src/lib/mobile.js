@@ -73,11 +73,13 @@ export async function shareExport(json, filename) {
 import { CHANNEL, IDS, restNotification, ongoingNotification } from './notify.js'
 
 let channelReady = null
+// Ojo: un plugin de Capacitor es un Proxy; si una función async lo devuelve directo, el
+// `await` le pide `.then()` y explota. Por eso se devuelve envuelto en un objeto.
 async function ln() {
   const { LocalNotifications } = await import('@capacitor/local-notifications')
   if (!channelReady) channelReady = LocalNotifications.createChannel(CHANNEL).catch(() => {})
   await channelReady
-  return LocalNotifications
+  return { L: LocalNotifications }
 }
 const watchOn = S => MOBILE && S?.watchNotify !== false
 
@@ -85,7 +87,7 @@ const watchOn = S => MOBILE && S?.watchNotify !== false
 export async function ensureNotifyPermission() {
   if (!MOBILE) return false
   try {
-    const L = await ln()
+    const { L } = await ln()
     let p = await L.checkPermissions()
     if (p.display !== 'granted') p = await L.requestPermissions()
     return p.display === 'granted'
@@ -95,7 +97,7 @@ export async function ensureNotifyPermission() {
 export async function scheduleRestAlert(S, endsAt) {
   if (!watchOn(S) || !S.active) return
   try {
-    const L = await ln()
+    const { L } = await ln()
     await L.cancel({ notifications: [{ id: IDS.rest }] }).catch(() => {})
     await L.schedule({ notifications: [restNotification(endsAt, S.active, S.unit)] })
   } catch (e) { /* sin permiso o en la web */ }
@@ -103,13 +105,13 @@ export async function scheduleRestAlert(S, endsAt) {
 
 export async function cancelRestAlert() {
   if (!MOBILE) return
-  try { const L = await ln(); await L.cancel({ notifications: [{ id: IDS.rest }] }) } catch (e) { /* */ }
+  try { const { L } = await ln(); await L.cancel({ notifications: [{ id: IDS.rest }] }) } catch (e) { /* */ }
 }
 
 export async function syncOngoing(S, restEndsAt) {
   if (!MOBILE) return
   try {
-    const L = await ln()
+    const { L } = await ln()
     if (!watchOn(S) || !S.active) { await L.cancel({ notifications: [{ id: IDS.ongoing }] }).catch(() => {}); return }
     await L.schedule({ notifications: [ongoingNotification(S.active, S.unit, restEndsAt)] })
   } catch (e) { /* */ }
@@ -124,4 +126,20 @@ export async function syncWidget(S) {
     if (!widgetPlugin) { const { registerPlugin } = await import('@capacitor/core'); widgetPlugin = registerPlugin('GymBroWidget') }
     await widgetPlugin.update({ data: JSON.stringify(widgetData(S)) })
   } catch (e) { /* widget no disponible */ }
+}
+
+// Gym-Bro: comparte la imagen de la tarjeta de resumen (data URL PNG).
+export async function shareImage(dataUrl, filename) {
+  const base64 = dataUrl.split(',')[1]
+  if (MOBILE) {
+    const { Filesystem, Directory } = await import('@capacitor/filesystem')
+    const { Share } = await import('@capacitor/share')
+    const w = await Filesystem.writeFile({ path: filename, directory: Directory.Cache, data: base64 })
+    await Share.share({ title: 'Mi entreno en Gym-Bro', files: [w.uri] })
+    return
+  }
+  const blob = await (await fetch(dataUrl)).blob()
+  const file = new File([blob], filename, { type: 'image/png' })
+  if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Mi entreno en Gym-Bro' }); return }
+  const a = document.createElement('a'); a.href = dataUrl; a.download = filename; a.click()
 }

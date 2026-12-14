@@ -10,6 +10,8 @@ import { ensureNotifyPermission } from './lib/mobile.js'
 import { hasScheme, buildSchemeSets, parseScheme, schemeLabel, withScheme, parseWeights } from './lib/set-scheme.js'
 import { prBuzz, success as hapticSuccess } from './lib/haptics.js'
 import Confetti from './components/Confetti.jsx'
+import ShareCard from './components/ShareCard.jsx'
+export const shareCardSheet = (w, prs) => ui().openSheet(close => <ShareCard w={w} S={S()} prs={prs || w.prs || []} close={close} />)
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { nav } from './lib/nav.js'
 import { starterRoutines } from './lib/starter.js'
@@ -732,6 +734,8 @@ function WorkoutDetail({ w, close }) {
           <div className="ss">{e.sets.filter(s => s.done).map(s => setLabel(e.id, s, e.target)).join('  ·  ') || t('no sets')}</div></div>
       </div>
     })}
+    <Button icon="upload" className="press" onClick={() => shareCardSheet(w)}>Compartir resumen</Button>
+    <div style={{ height: 8 }} />
     <Button variant="danger" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.'), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { s.workouts = s.workouts.filter(x => x.id !== w.id) }); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>
   </>
 }
@@ -932,6 +936,8 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
     <BodyMap load={loadOfWorkouts([w])} body={st.body} />
     <div style={{ height: 14 }} />
     <Button variant="primary" onClick={() => { close(); nav('/home') }}>{t('Nice!')}</Button>
+    <div style={{ height: 8 }} />
+    <Button icon="upload" className="press" onClick={() => shareCardSheet(w, prs)}>Compartir resumen</Button>
   </div>
 }
 export function finishWorkout() {
