@@ -14,6 +14,7 @@
 //   · focus-visible draws a ring; pointer interaction never does
 
 import { useRef, useState, useEffect, useCallback, forwardRef } from 'react'
+import { vibrate as vibrateHaptic } from '../lib/haptics.js'
 import Icon from './Icon.jsx'
 
 /* ============================ text ============================ */
@@ -83,7 +84,7 @@ export function Switch({ checked, onChange, disabled }) {
       aria-checked={!!checked}
       disabled={disabled}
       className={'sw' + (checked ? ' on' : '')}
-      onClick={() => onChange(!checked)}
+      onClick={() => { vibrateHaptic(checked ? 'select' : 'success'); onChange(!checked) }}
     >
       <span className="knob" />
     </button>

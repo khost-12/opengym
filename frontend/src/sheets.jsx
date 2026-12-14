@@ -5,6 +5,9 @@ import { EXDB, EXIDX, BODYPARTS, isCardio, allExercises, equipmentOf } from './l
 import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
 import { beep, vibrate } from './lib/sound.js'
+import { celebrationLevel } from './lib/confetti.js'
+import { prBuzz, success as hapticSuccess } from './lib/haptics.js'
+import Confetti from './components/Confetti.jsx'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { nav } from './lib/nav.js'
 import { starterRoutines } from './lib/starter.js'
@@ -888,9 +891,12 @@ function SessionRating({ w }) {
 
 function FinishSummary({ w, prs, e1prs = [], close }) {
   const st = useStore(s => s.S)
-  return <div style={{ textAlign: 'center', padding: '8px 0' }}>
-    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)' }}><Icon name="trophy" /></div>
-    <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
+  const level = celebrationLevel({ prs: prs.length, e1prs: e1prs.length })
+  useEffect(() => { level === 'pr' ? prBuzz() : hapticSuccess() }, [level])
+  return <div style={{ textAlign: 'center', padding: '8px 0', position: 'relative' }}>
+    {level !== 'done' && <Confetti count={level === 'pr' ? 60 : 24} />}
+    <div className="gb-trophy pop" style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)' }}><Icon name="trophy" /></div>
+    <h3 style={{ margin: '8px 0' }}>{level === 'pr' ? '¡Nuevo récord, bro!' : t('Workout complete!')}</h3>
     <div className="tiles" style={{ textAlign: 'left' }}>
       <div className="tile"><div className="l">{t('Duration')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtDur(w.end - w.start)}</div></div>
       <div className="tile"><div className="l">{t('Volume')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtVol(w.vol, st.unit)}</div></div>

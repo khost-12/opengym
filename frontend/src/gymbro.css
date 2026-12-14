@@ -127,3 +127,23 @@
 .gb-steps li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface-2); border-radius: 14px; padding: 12px; animation: gb-in-r .35s var(--gb-ease) both; }
 .gb-steps p { margin: 0; line-height: 1.45; font-size: 15px; }
 .gb-step-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: var(--on-acc, #000); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+
+/* ---- microinteracciones globales ---- */
+.btn, .chip, .iconbtn, .item, .seg button, #tabbar button { transition: transform .14s var(--gb-ease), background-color .2s, color .2s; -webkit-tap-highlight-color: transparent; }
+.btn:active, .chip:active, .iconbtn:active, #tabbar button:active { transform: scale(.95); }
+.item:active { transform: scale(.985); }
+.chip.on { animation: gb-pop .3s var(--gb-spring); }
+#tabbar button.on .icn { animation: gb-tab .4s var(--gb-spring); }
+@keyframes gb-tab { 0% { transform: translateY(0) scale(1) } 40% { transform: translateY(-4px) scale(1.12) } 100% { transform: none } }
+.chk { transition: transform .15s var(--gb-ease), background-color .2s, border-color .2s; }
+.chk:active { transform: scale(.85); }
+.chk.on { animation: gb-check .38s var(--gb-spring); box-shadow: 0 0 0 0 var(--acc-line); }
+.chk.on .icn { animation: gb-pop .3s var(--gb-spring) both; }
+@keyframes gb-check { 0% { transform: scale(.8); box-shadow: 0 0 0 0 var(--acc-line) } 60% { transform: scale(1.12); box-shadow: 0 0 0 10px transparent } 100% { transform: scale(1) } }
+.gb-trophy { filter: drop-shadow(0 0 18px var(--acc-line)); }
+
+/* ---- confeti ---- */
+.gb-confetti { position: absolute; inset: -40px 0 auto 0; height: 0; pointer-events: none; z-index: 5; overflow: visible; }
+.gb-confetti i { position: absolute; top: 0; opacity: 0; animation-name: gb-fall; animation-timing-function: cubic-bezier(.25,.6,.4,1); animation-fill-mode: forwards; }
+@keyframes gb-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0) } 100% { opacity: 0; transform: translate(var(--dx), 520px) rotate(var(--rot)) } }
+@media (prefers-reduced-motion: reduce) { .gb-confetti { display: none } .chk.on, #tabbar button.on .icn, .chip.on { animation: none } }
