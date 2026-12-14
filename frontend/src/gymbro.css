@@ -64,3 +64,25 @@
 .ob-stat b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
 .ob-stat small { font-size: 12px; color: var(--label-3); }
 .ob-note { font-size: 12px; color: var(--label-3); text-align: center; margin-top: 14px; }
+
+/* ---- card de racha ---- */
+.gb-streak { cursor: pointer; }
+.gb-streak-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gb-streak-lbl { font-size: 13px; color: var(--label-2); text-transform: uppercase; letter-spacing: .06em; }
+.gb-streak-n { display: flex; align-items: baseline; gap: 6px; font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.gb-streak-n > span { display: inline-block; }
+.gb-streak-n small { font-size: 16px; font-weight: 500; color: var(--label-2); letter-spacing: 0; }
+.gb-flame { font-size: 30px; color: var(--label-4); align-self: center; }
+.gb-flame.lit { color: var(--acc); filter: drop-shadow(0 0 8px var(--acc-line)); animation: gb-flicker 2.4s ease-in-out infinite; }
+@keyframes gb-flicker { 0%,100% { transform: scale(1) rotate(0) } 50% { transform: scale(1.08) rotate(-3deg) } }
+.gb-streak.hit { border: 1px solid var(--acc-line); box-shadow: 0 0 30px var(--acc-soft); }
+.gb-streak-sub { font-size: 13px; color: var(--label-2); margin-top: 4px; }
+.ring-mid { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ring-mid span { font-size: 13px; color: var(--label-3); font-weight: 500; }
+.gb-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+.gb-dot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.gb-dot span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: var(--surface-2); color: var(--label-3); }
+.gb-dot.done span { background: var(--acc); color: var(--on-acc, #000); animation: gb-pop .4s var(--gb-spring) both; }
+.gb-dot.today span { border: 2px dashed var(--acc-line); background: none; }
+.gb-dot.miss span { background: var(--surface-2); opacity: .5; }
+.gb-dot small { font-size: 11px; color: var(--label-3); }
