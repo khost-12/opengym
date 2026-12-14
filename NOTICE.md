@@ -1,5 +1,13 @@
 # Third-party notices
 
+## Gym-Bro
+
+Gym-Bro es un fork personal de openGym (rama `mi-app-gym` de khost-12/opengym), con
+cambios de 2026. Se distribuye bajo la misma licencia **GNU AGPL v3.0** y conserva todos los
+avisos de abajo. Las animaciones e imágenes de ejercicios que van dentro del APK son
+**© Gym visual — https://gymvisual.com/** (180×180, redistribuidas con permiso vía
+hasaneyldrm/exercises-dataset); la app muestra esta atribución en cada ficha de ejercicio.
+
 openGym — Copyright (C) 2026 Duarte Santos.
 openGym's own code is licensed under the **GNU AGPL v3.0** (see [LICENSE](LICENSE)).
 

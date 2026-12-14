@@ -1,0 +1,43 @@
+# Gym-Bro: cómo generar e instalar el APK
+
+App de gym personal, 100 % offline y en español. Es un fork de openGym (AGPL v3).
+
+## Qué necesitás en la PC (una sola vez)
+
+1. **Node.js 20 o más nuevo** y **Git**.
+2. **Android Studio** (trae el SDK de Android). Abrilo una vez para que descargue el SDK.
+3. **JDK 21**, que viene con Android Studio. Si `java -version` no muestra 21, apuntá
+   `JAVA_HOME` al JDK de Android Studio (en Windows es `C:\Program Files\Android\Android Studio\jbr`).
+
+## Generar el APK de debug
+
+```bash
+git clone -b mi-app-gym https://github.com/khost-12/opengym
+cd opengym/frontend
+npm ci
+npm run build          # la primera vez baja el dataset (~150 MB) y valida el schema
+npx cap sync android
+cd android
+./gradlew assembleDebug        # en Windows: gradlew.bat assembleDebug
+```
+
+El APK queda en `frontend/android/app/build/outputs/apk/debug/app-debug.apk` y pesa unos
+150 MB, porque lleva adentro los 1.324 GIFs para funcionar sin internet.
+
+## Instalarlo en el celular
+
+**Por USB:**
+
+1. En el celular: Ajustes → Acerca del teléfono → tocá 7 veces "Número de compilación".
+2. Ajustes → Opciones de desarrollador → activá **Depuración por USB**.
+3. Conectá el cable, aceptá el aviso en el celular y corré:
+   `adb install -r app/build/outputs/apk/debug/app-debug.apk`
+
+**Pasando el archivo:** copiá `app-debug.apk` al celular (por cable, Drive o Telegram),
+abrilo y permití **"Instalar apps desconocidas"** para esa app.
+
+## Comandos útiles
+
+- `npm test` corre todos los tests (Vitest).
+- `npm run dev` abre la app en el navegador para probar.
+- `npm run media` vuelve a bajar y validar los GIFs sin hacer el build.
