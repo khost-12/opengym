@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.khost12.gymbro;
 
 import com.getcapacitor.BridgeActivity;
 
