@@ -119,7 +119,8 @@ export function readSession(entry, fallback) {
     weight: Math.max(0, ...sets.filter(s => s.done).map(s => s.w || 0)),
     low: reps.length ? Math.min(...reps) : 0,
     amrap: reps.length ? reps[reps.length - 1] : 0,       // Greyskull's final set
-    ok: goal > 0 && enough && reps.length > 0 && reps.every(r => r >= goal)
+    // Gym-Bro: con esquema por serie (12/12/8/8) cada serie se compara con su propia meta
+    ok: goal > 0 && enough && reps.length > 0 && reps.every((r, i) => r >= (target.repsPlan?.[i] ?? goal))
   }
 }
 

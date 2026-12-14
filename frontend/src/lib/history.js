@@ -89,6 +89,7 @@ export function exLine(cfg, unit) {
   const load = cfg.weight ? ' · ' + fmtNum(cfg.weight) + ' ' + unit : ''
   if (mode === 'cardio') return `${n} × ${cfg.min || 20} min @ ${fmtNum(cfg.speed || 8)} km/h`
   if (mode === 'time') return `${n} × ${fmtSec(cfg.sec || 45)}${load}`
+  if (Array.isArray(cfg.repsPlan) && cfg.repsPlan.length) return schemeText(cfg.repsPlan) + load
   return `${n} × ${cfg.reps}${load}`
 }
 
@@ -206,4 +207,11 @@ export function streakWeeks(S) {
     cur.setDate(cur.getDate() - 7)
   }
   return streak
+}
+
+// Gym-Bro: [12,12,8,8] → "2×12 + 2×8" (copia mínima para no crear un import circular)
+function schemeText(plan) {
+  const g = []
+  for (const r of plan) { if (g.length && g[g.length - 1][1] === r) g[g.length - 1][0]++; else g.push([1, r]) }
+  return g.map(([c, r]) => `${c} × ${r}`).join(' + ')
 }

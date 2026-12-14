@@ -147,3 +147,8 @@
 .gb-confetti i { position: absolute; top: 0; opacity: 0; animation-name: gb-fall; animation-timing-function: cubic-bezier(.25,.6,.4,1); animation-fill-mode: forwards; }
 @keyframes gb-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0) } 100% { opacity: 0; transform: translate(var(--dx), 520px) rotate(var(--rot)) } }
 @media (prefers-reduced-motion: reduce) { .gb-confetti { display: none } .chk.on, #tabbar button.on .icn, .chip.on { animation: none } }
+
+/* ---- esquema por serie ---- */
+.gb-scheme { margin: -4px 0 18px; }
+.gb-scheme label { display: block; font-size: 13px; color: var(--label-2); margin: 0 2px 6px; }
+.gb-scheme .input { width: 100%; }

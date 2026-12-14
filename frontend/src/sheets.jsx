@@ -6,6 +6,7 @@ import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN,
 import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
 import { beep, vibrate } from './lib/sound.js'
 import { celebrationLevel } from './lib/confetti.js'
+import { hasScheme, buildSchemeSets, parseScheme, schemeLabel, withScheme, parseWeights } from './lib/set-scheme.js'
 import { prBuzz, success as hapticSuccess } from './lib/haptics.js'
 import Confetti from './components/Confetti.jsx'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
@@ -500,7 +501,11 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine }) {
   const mode = cardio ? 'cardio' : modeOf({ ...c, id: ex.id })
   // Keep whatever the other mode already had (sets, weight) and fill only what is missing.
   const setMode = m => setC(x => ({ ...defaultConfig(ex.id, m), ...x, mode: m }))
+  const [schemeTxt, setSchemeTxt] = useState(existing?.repsPlan ? existing.repsPlan.join(', ') : '')
+  const [weightsTxt, setWeightsTxt] = useState(existing?.weightPlan ? existing.weightPlan.join(' / ') : '')
+  const scheme = parseScheme(schemeTxt)
   const save = () => {
+    if (schemeTxt.trim() && !scheme) { toast('No entendí las reps por serie. Probá "2x12 + 2x8" o "12, 12, 8, 8".'); return }
     close()
     const sets = Math.max(1, Math.round(c.sets) || (cardio ? 1 : 3))
     // Only carry progression settings that differ from the inherited default, so a plan file
@@ -514,7 +519,7 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine }) {
       const reps = Math.max(1, Math.round(c.reps) || 10)
       const out = { sets, mode: 'reps', reps, weight: Math.max(0, c.weight || 0), ...prog }
       if (policyFor({ ...c, id: ex.id }, routine, 'reps') === 'double') out.repsMin = Math.min(reps, Math.max(1, Math.round(c.repsMin) || Math.max(1, reps - 2)))
-      onSave(out)
+      onSave(withScheme(out, parseScheme(schemeTxt), parseWeights(weightsTxt)))
     }
   }
   return <>
@@ -544,6 +549,16 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine }) {
         <Stepper label={t('Weight ({0})', st.unit)} value={c.weight} step={2.5} onChange={v => setC(x => ({ ...x, weight: v }))} />
       </>}
     </div>
+    {!cardio && mode === 'reps' && <div className="gb-scheme">
+      <label>Reps distintas por serie <span className="dim">(opcional)</span></label>
+      <input className="input" placeholder="Ej: 2x12 + 2x8  o  12, 12, 8, 8" value={schemeTxt} onChange={e => setSchemeTxt(e.target.value)} />
+      {scheme && <div className="small accent" style={{ marginTop: 4 }}>{scheme.length} series: {scheme.join(' · ')} reps</div>}
+      {scheme && <>
+        <label style={{ marginTop: 10 }}>Peso objetivo por serie <span className="dim">(opcional, {st.unit})</span></label>
+        <input className="input" inputMode="decimal" placeholder="Ej: 40 / 40 / 50 / 50" value={weightsTxt} onChange={e => setWeightsTxt(e.target.value)} />
+      </>}
+      {scheme && <div className="small dim" style={{ marginTop: 6 }}>Con esto manda el esquema: la cantidad de series y las reps de arriba se ignoran.</div>}
+    </div>}
     {mode === 'time' && <div className="small dim" style={{ marginBottom: 18 }}>
       {t('A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.')}
     </div>}
@@ -787,6 +802,10 @@ export function beginWorkout(routineId, bw) {
   // right weight already on the screen instead of being told about it afterwards. `plan` is
   // kept on the entry purely so the workout can explain the number it chose.
   const entries = (r ? r.ex : []).map(cfg => {
+    if (hasScheme(cfg)) {
+      // Gym-Bro: reps y peso por serie; cada serie arrastra su propio peso de la última vez
+      return { id: cfg.id, sg: cfg.sg, target: { ...cfg }, plan: null, sets: buildSchemeSets(cfg, lastEntryFor(st, cfg.id)?.sets) }
+    }
     const plan = nextPrescription(st, cfg, r)
     return { id: cfg.id, sg: cfg.sg, target: { ...cfg }, plan, sets: applyPrescription(buildSets(st, cfg), plan) }
   })

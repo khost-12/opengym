@@ -39,6 +39,8 @@ function cleanEx(e) {
   if (e.inc > 0) o.inc = e.inc
   if (e.repsMin != null) o.repsMin = e.repsMin
   if (e.sg) o.sg = e.sg
+  if (Array.isArray(e.repsPlan) && e.repsPlan.length) o.repsPlan = e.repsPlan
+  if (Array.isArray(e.weightPlan) && e.weightPlan.length) o.weightPlan = e.weightPlan
   return o
 }
 
