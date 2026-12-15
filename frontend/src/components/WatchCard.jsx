@@ -14,7 +14,7 @@ export default function WatchCard({ S }) {
   const r = readiness(w.days, todayISO())
   const d = w.days[todayISO()] || {}
   return <div className="card press" style={{ display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer' }} onClick={() => nav('/watch')}>
-    {r ? <ProgressRing value={r.score / 100} size={64} stroke={7} color={COL[r.level]}><div style={{ fontWeight: 700, fontSize: 18 }}>{r.score}</div></ProgressRing>
+    {r ? <ProgressRing value={r.score / 100} size={64} stroke={7} color={COL[r.level]}><div style={{ fontWeight: 700, fontSize: 'var(--fs-lg)' }}>{r.score}</div></ProgressRing>
       : <span className="lrow-i" style={{ '--tint': 'var(--teal)' }}><Icon name="heart" /></span>}
     <div style={{ flex: 1, minWidth: 0 }}>
       <div className="small dim">Tu reloj hoy</div>

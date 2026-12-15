@@ -20,7 +20,7 @@ const n = x => (x == null ? '—' : Math.round(x).toLocaleString('es-AR'))
 const delta = (a, b, unit = '', good = 1) => {
   if (a == null || b == null || a === b) return null
   const d = a - b, col = TONE[trendTone(d, good)]
-  return <span style={{ color: col, fontSize: 13 }}> {d > 0 ? '▲' : '▼'} {Math.abs(Math.round(d)).toLocaleString('es-AR')}{unit}</span>
+  return <span style={{ color: col, fontSize: 'var(--fs-sm)' }}> {d > 0 ? '▲' : '▼'} {Math.abs(Math.round(d)).toLocaleString('es-AR')}{unit}</span>
 }
 
 export default function Watch() {
@@ -81,10 +81,10 @@ export default function Watch() {
     </div> : <>
       <div className="card" style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
         <ProgressRing value={(r?.score || 0) / 100} size={96} stroke={9} color={TONE[readinessTone(r?.level)] || 'var(--surface-3)'}>
-          <div className="ring-big" style={{ fontSize: 26 }}>{r ? r.score : '—'}</div><div className="ring-sm">hoy</div>
+          <div className="ring-big" style={{ fontSize: 'var(--fs-xl)' }}>{r ? r.score : '—'}</div><div className="ring-sm">hoy</div>
         </ProgressRing>
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 600, fontSize: 18 }}>{r ? r.text : 'Sin datos de hoy todavía'}</div>
+          <div style={{ fontWeight: 600, fontSize: 'var(--fs-lg)' }}>{r ? r.text : 'Sin datos de hoy todavía'}</div>
           <div className="small dim" style={{ marginTop: 4 }}>{r ? r.why : 'Abrí Mi Fitness para que sincronice el reloj y después tocá ↻.'}</div>
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function Watch() {
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 70, marginTop: 12 }}>
           {week.map(d => <div key={d} style={{ flex: 1, textAlign: 'center' }}>
             <div style={{ height: Math.max(3, (w.days[d]?.steps || 0) / maxSteps * 56), background: (w.days[d]?.steps || 0) >= 8000 ? TONE.good : 'var(--surface-3)', borderRadius: 4 }} />
-            <div className="small dim" style={{ fontSize: 11 }}>{dayLabel(d)}</div>
+            <div className="small dim" style={{ fontSize: 'var(--fs-xs)' }}>{dayLabel(d)}</div>
           </div>)}
         </div>
         <div className="small dim row" style={{ gap: 6, marginTop: 8 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: TONE.good, flex: 'none' }} />Pasos por día · en verde, 8.000 o más</div>

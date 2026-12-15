@@ -47,12 +47,12 @@ export default function Nutrition() {
     {!B ? <div className="card"><div className="dim">Completá tu peso, altura y edad en Ajustes → Perfil para calcular tu gasto diario.</div></div> : <>
       <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
         <ProgressRing value={Math.min(1, pct)} size={132} stroke={11} color={ringColor}>
-          <div className="ring-big" style={{ fontSize: 26 }}>{k(Math.abs(left))}</div>
+          <div className="ring-big" style={{ fontSize: 'var(--fs-xl)' }}>{k(Math.abs(left))}</div>
           <div className="ring-sm">{left >= 0 ? 'kcal restantes' : 'kcal de más'}</div>
         </ProgressRing>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="small dim">Comiste</div>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>{k(T.kcal)} <span className="small dim">/ {k(B.target)} kcal</span></div>
+          <div style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{k(T.kcal)} <span className="small dim">/ {k(B.target)} kcal</span></div>
           {[['Proteína', T.p, B.macros.p, 'var(--acc)'], ['Carbos', T.c, B.macros.c, 'var(--blue)'], ['Grasas', T.f, B.macros.f, 'var(--yellow)']].map(([n, v, goal, col]) =>
             <div key={n} style={{ marginTop: 8 }}>
               <div className="row between small"><span>{n}</span><span className="dim">{Math.round(v)} / {goal} g</span></div>
@@ -159,11 +159,11 @@ function Portion({ food, meal, back, onAdd }) {
     </div>
     <div className="ob-num">
       <button className="ob-pm" onClick={() => setG(x => Math.max(5, x - 10))}>−</button>
-      <div className="ob-num-v"><NumberField value={g} decimal={false} onChange={setG} style={{ width: 110, fontSize: 34, textAlign: 'center', background: 'none', border: 0, color: 'inherit' }} /><span className="dim">g</span></div>
+      <div className="ob-num-v"><NumberField value={g} decimal={false} onChange={setG} style={{ width: 110, fontSize: 'var(--fs-2xl)', textAlign: 'center', background: 'none', border: 0, color: 'inherit' }} /><span className="dim">g</span></div>
       <button className="ob-pm" onClick={() => setG(x => x + 10)}>+</button>
     </div>
     <div className="row between" style={{ margin: '6px 2px 14px' }}>
-      <span style={{ fontSize: 22, fontWeight: 700 }}>{k(e.kcal)} kcal</span>
+      <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{k(e.kcal)} kcal</span>
       <span className="small dim">P {fmtNum(e.p)} · C {fmtNum(e.c)} · G {fmtNum(e.f)}</span>
     </div>
     <Button variant="primary" icon="plus" disabled={!(g > 0)} onClick={() => onAdd(e)}>Agregar</Button>
