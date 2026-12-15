@@ -1,18 +1,16 @@
-// Gym-Bro — card de racha: días seguidos entrenando + anillo de la semana + últimos 7 días.
+// Gym-Bro — card de racha: días seguidos entrenando + anillo de la semana.
+// Los días hechos de la semana se ven en el calendario de Inicio, debajo: no se repiten acá.
 import { useEffect, useRef } from 'react'
-import { currentStreak, bestStreak, lastDays, isMilestone, nextMilestone } from '../lib/streak.js'
+import { currentStreak, bestStreak, isMilestone, nextMilestone } from '../lib/streak.js'
 import { weekProgress } from '../lib/ring.js'
 import { calendarSheet } from '../sheets.jsx'
 import { success } from '../lib/haptics.js'
 import Icon from './Icon.jsx'
 import ProgressRing from './ProgressRing.jsx'
 
-const WD = ['D', 'L', 'M', 'M', 'J', 'V', 'S']
-
 export default function StreakCard({ S }) {
   const n = currentStreak(S)
   const best = Math.max(n, bestStreak(S))
-  const days = lastDays(S)
   const wk = weekProgress(S)
   const next = nextMilestone(n)
   const hit = isMilestone(n)
@@ -42,14 +40,6 @@ export default function StreakCard({ S }) {
         <div className="ring-mid">{wk.done}<span>/{wk.goal}</span></div>
         <div className="ring-sm">semana</div>
       </ProgressRing>
-    </div>
-    <div className="gb-dots">
-      {days.map(d => (
-        <div key={d.d} className={'gb-dot ' + d.status}>
-          <span>{d.status === 'done' ? <Icon name="check" /> : d.status === 'rest' ? <Icon name="moon" /> : ''}</span>
-          <small>{WD[d.wd]}</small>
-        </div>
-      ))}
     </div>
   </div>
 }

@@ -5,7 +5,7 @@ import { startFlow } from '../sheets.jsx'
 import { tap } from '../lib/haptics.js'
 import Icon from './Icon.jsx'
 
-export default function RoutineCard({ S, r, onOpen, today, compact }) {
+export default function RoutineCard({ S, r, onOpen, today, compact, hidePlay }) {
   const c = routineCard(S, r)
   const ago = agoLabel(c.lastDone)
   return <div className={'gb-rcard press' + (today ? ' today' : '') + (compact ? ' compact' : '')} onClick={() => { tap(); onOpen?.() }}>
@@ -16,7 +16,7 @@ export default function RoutineCard({ S, r, onOpen, today, compact }) {
         <div className="gb-rcard-n">{r.name}</div>
         <div className="gb-rcard-m">{c.muscles.length ? c.muscles.join(' · ') : 'Sin ejercicios todavía'}</div>
       </div>
-      {c.exercises > 0 && <button className="gb-rcard-play press" aria-label="Empezar"
+      {c.exercises > 0 && !hidePlay && <button className="gb-rcard-play press" aria-label="Empezar"
         onClick={e => { e.stopPropagation(); tap(); startFlow(r.id) }}><Icon name="play" /></button>}
     </div>
     <div className="gb-rcard-stats">

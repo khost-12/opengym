@@ -47,7 +47,8 @@ export default function Home() {
 
   const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
 
-  // today's session shown right under the week strip
+  // today's session shown right under the week strip: the one big "Start" on Home (the
+  // routine card for today drops its own play button so the action isn't offered twice)
   const onToday = () => { if (S.active) nav('/workout'); else if (routine) startFlow(routine.id); else dayOverrideSheet(todayISO()) }
 
   return <div className="narrow">
@@ -62,9 +63,9 @@ export default function Home() {
 
     <div className="card">
       <div className="row between" style={{ marginBottom: 8 }}>
-        <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 15 }} onClick={() => setWeekOffset(w => w - 1)} aria-label="Previous week"><Icon name="chevronLeft" /></button>
+        <button className="iconbtn" onClick={() => setWeekOffset(w => w - 1)} aria-label="Previous week"><Icon name="chevronLeft" /></button>
         <div className="small muted" style={{ fontWeight: 500 }}>{wkLabel}</div>
-        <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 15 }} onClick={() => setWeekOffset(w => w + 1)} aria-label="Next week"><Icon name="chevronRight" /></button>
+        <button className="iconbtn" onClick={() => setWeekOffset(w => w + 1)} aria-label="Next week"><Icon name="chevronRight" /></button>
       </div>
       <div className="week">{strip}</div>
       <div className="today-row" onClick={onToday}>
@@ -78,7 +79,7 @@ export default function Home() {
           </div>
         </div>
         {S.active ? <span className="tag" style={{ color: 'var(--orange)', background: 'color-mix(in srgb,var(--orange) 16%,transparent)' }}>{t('Resume')}</span>
-          : routine ? <span className="tag acc">{t('Start')}</span>
+          : routine ? <span className="btn primary sm today-go"><Icon name="play" />{t('Start')}</span>
           : <Icon name="plus" className="chev" />}
       </div>
     </div>
@@ -100,7 +101,7 @@ export default function Home() {
       <div className="gb-sec-h"><h3>Tus rutinas</h3><button onClick={() => nav('/plan')}>Ver todas</button></div>
       <div className="gb-hscroll">
         {[...S.routines].sort((x, y) => (y.id === routine?.id) - (x.id === routine?.id)).map(r =>
-          <RoutineCard key={r.id} S={S} r={r} today={r.id === routine?.id} onOpen={() => nav('/plan/r/' + r.id)} />)}
+          <RoutineCard key={r.id} S={S} r={r} today={r.id === routine?.id} hidePlay={r.id === routine?.id && !S.active} onOpen={() => nav('/plan/r/' + r.id)} />)}
       </div>
     </>}
 
