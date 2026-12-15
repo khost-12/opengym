@@ -12,6 +12,7 @@ import { syncWatch } from '../lib/watch-sync.js'
 import ProgressRing from '../components/ProgressRing.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
+import { confirmSheet } from '../sheets.jsx'
 import { vibrate } from '../lib/haptics.js'
 
 const ZCOL = ['#6b7280', 'var(--blue)', 'var(--green)', 'var(--orange)', 'var(--red)']
@@ -133,7 +134,11 @@ export default function Watch() {
       <div className="small dim" style={{ textAlign: 'center', margin: '4px 0 12px' }}>{w.lastSync ? 'Última sincronización: ' + new Date(w.lastSync).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</div>
       <Button onClick={watchOpenSettings}>Permisos de Health Connect</Button>
       <div style={{ height: 8 }} />
-      <Button variant="danger" onClick={() => update(s => { if (s.watch) s.watch.on = false })}>Desconectar (tus datos del reloj quedan)</Button>
+      {/* a rare, reversible action: small red text with a confirmation, not a full-width
+          button as loud as the primary one */}
+      <button className="gb-link danger" style={{ display: 'block', margin: '8px auto 0', minHeight: 44, padding: '0 12px' }}
+        onClick={() => confirmSheet({ title: 'Desconectar el reloj', message: 'Gym-Bro deja de leer datos nuevos. Lo que ya sincronizaste se queda y podés volver a conectar cuando quieras.', confirmText: 'Desconectar', danger: true, onConfirm: () => update(s => { if (s.watch) s.watch.on = false }) })}>
+        Desconectar reloj</button>
     </>}
     <div style={{ height: 24 }} />
   </div>
