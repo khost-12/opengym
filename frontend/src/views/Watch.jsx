@@ -1,4 +1,5 @@
 // Gym-Bro — Reloj: datos de Mi Fitness vía Health Connect y su análisis.
+import { dayLabel } from '../lib/day-label.js'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -103,7 +104,7 @@ export default function Watch() {
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 70, marginTop: 12 }}>
           {week.map(d => <div key={d} style={{ flex: 1, textAlign: 'center' }}>
             <div style={{ height: Math.max(3, (w.days[d]?.steps || 0) / maxSteps * 56), background: (w.days[d]?.steps || 0) >= 8000 ? 'var(--acc)' : 'var(--surface-3)', borderRadius: 4 }} />
-            <div className="small dim" style={{ fontSize: 11 }}>{'DLMMJVS'[new Date(d + 'T12:00:00').getDay()]}</div>
+            <div className="small dim" style={{ fontSize: 11 }}>{dayLabel(d)}</div>
           </div>)}
         </div>
       </div>
