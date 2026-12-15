@@ -79,6 +79,16 @@ El APK queda en `android\app\build\outputs\apk\release\app-release.apk`.
 
 De ahí en adelante, cada `app-release.apk` nuevo se instala encima y conserva tus datos.
 
+## Conectar el reloj (Mi Fitness → Health Connect)
+
+1. En **Mi Fitness**: Perfil → Ajustes → Cuentas → **Health Connect**, y activá pasos, sueño, frecuencia cardíaca y entrenamientos.
+2. En Gym-Bro: Ajustes → Reloj (o la tarjeta del reloj en Inicio) → **Conectar** y aceptá los permisos.
+3. Listo: se sincroniza solo al abrir la app (cada 15 min como máximo) o con ↻ en la pantalla Reloj.
+
+- Necesita **Android 14 o más** (Health Connect viene integrado). Solo lee; nada se escribe ni sale del teléfono.
+- La primera vez trae los últimos 30 días. Los entrenos guardados no se modifican: el resumen del reloj va aparte.
+- Plugin nativo propio: `android/app/src/main/java/com/khost12/gymbro/HealthPlugin.java` (API de plataforma, sin dependencias nuevas).
+
 ## Comandos útiles
 
 - `npm test` corre todos los tests (Vitest).

@@ -5,4 +5,5 @@
     <string name="package_name">com.khost12.gymbro</string>
     <string name="custom_url_scheme">com.khost12.gymbro</string>
     <string name="widget_description">Tu racha, la rutina de hoy y la semana</string>
+    <string name="health_privacy">Gym-Bro lee de Health Connect tus pasos, pulso, pulso en reposo, sueño, entrenos y calorías activas (por ejemplo, los que guarda Mi Fitness de tu reloj).\n\nPara qué: mostrarte cómo dormís y cómo late tu corazón en cada entreno, ajustar tu gasto diario en Nutrición con tus pasos reales y avisarte si conviene bajar la intensidad.\n\nNada se escribe en Health Connect y nada sale del teléfono: Gym-Bro no tiene servidor. Podés quitar el permiso cuando quieras desde Ajustes → Health Connect.</string>
 </resources>

@@ -25,6 +25,8 @@ import Stats from './views/Stats.jsx'
 import History from './views/History.jsx'
 import Library from './views/Library.jsx'
 import Nutrition from './views/Nutrition.jsx'
+import Watch from './views/Watch.jsx'
+import { syncWatch } from './lib/watch-sync.js'
 import Settings from './views/Settings.jsx'
 
 bindUI(useUI)   // lets the shared controls open sheets without importing the store at module scope
@@ -82,6 +84,7 @@ function Shell() {
               <Route path="/library" element={<Library />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/food" element={<Nutrition />} />
+              <Route path="/watch" element={<Watch />} />
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>
           )}
@@ -98,5 +101,12 @@ function Shell() {
 export default function App() {
   const boot = useStore(s => s.boot)
   useEffect(() => { boot() }, [boot])
+  // Gym-Bro: trae los datos del reloj al abrir la app y al volver a ella (máx. cada 15 min).
+  useEffect(() => {
+    const go = () => { if (document.visibilityState !== 'hidden') syncWatch().catch(() => {}) }
+    const tm = setTimeout(go, 1500)
+    document.addEventListener('visibilitychange', go)
+    return () => { clearTimeout(tm); document.removeEventListener('visibilitychange', go) }
+  }, [])
   return <HashRouter><Shell /></HashRouter>
 }

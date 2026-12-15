@@ -77,6 +77,10 @@ export default function Settings() {
       </Row>
     </Section>
 
+    <Section title="Reloj">
+      <Row icon="heart" iconTint="var(--red)" title="Mi Fitness (Health Connect)" subtitle={S.watch?.on ? 'Conectado' : 'Pasos, sueño y pulso de tu reloj'} accessory="chevron" onClick={() => nav('/watch')} />
+    </Section>
+
     {/* ---------- tiempos (preestablecidos para este usuario) ---------- */}
     <Section title={t('Times')} footer={t('Your presets: used for every new exercise and every workout. Routines you already set up keep their own values.')}>
       {[

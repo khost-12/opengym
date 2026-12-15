@@ -143,3 +143,25 @@ export async function shareImage(dataUrl, filename) {
   if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Mi entreno en Gym-Bro' }); return }
   const a = document.createElement('a'); a.href = dataUrl; a.download = filename; a.click()
 }
+
+// Gym-Bro: reloj vía Health Connect (plugin local GymBroHealth, Android 14+).
+// Ojo: nunca devolver el plugin (Proxy) desde una función async.
+let healthPlugin = null
+const health = async () => {
+  if (!healthPlugin) { const { registerPlugin } = await import('@capacitor/core'); healthPlugin = registerPlugin('GymBroHealth') }
+}
+export async function watchStatus() {
+  if (!MOBILE) return { available: false, granted: false, web: true }
+  try { await health(); return await healthPlugin.status() } catch (e) { return { available: false, granted: false, error: String(e?.message || e) } }
+}
+export async function watchConnect() {
+  if (!MOBILE) return { available: false, granted: false, web: true }
+  try { await health(); return await healthPlugin.request() } catch (e) { return { available: false, granted: false, error: String(e?.message || e) } }
+}
+export async function watchRead(start, end) {
+  await health()
+  return await healthPlugin.read({ start, end })
+}
+export async function watchOpenSettings() {
+  try { await health(); await healthPlugin.openSettings() } catch (e) { /* sin Health Connect */ }
+}

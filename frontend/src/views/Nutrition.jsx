@@ -66,7 +66,7 @@ export default function Nutrition() {
       <div className="card">
         <h2 style={{ marginBottom: 8 }}>Gasto estimado {isToday ? 'de hoy' : 'del día'}</h2>
         <div className="row between"><span className="dim">Metabolismo basal ({fmtNum(B.kg)} kg)</span><span>{k(B.basal)}</span></div>
-        <div className="row between"><span className="dim">Actividad diaria ({LIFESTYLES.find(l => l.value === prefs.lifestyle).label.toLowerCase()})</span><span>{k(B.daily)}</span></div>
+        <div className="row between"><span className="dim">{B.dailySource === 'watch' ? `Pasos del reloj (${k(B.steps)})` : `Actividad diaria (${LIFESTYLES.find(l => l.value === prefs.lifestyle).label.toLowerCase()})`}</span><span>{k(B.daily)}</span></div>
         <div className="row between"><span className="dim">Entreno{B.workouts > 1 ? 's' : ''} registrado{B.workouts > 1 ? 's' : ''}</span><span style={{ color: B.training ? 'var(--acc)' : undefined }}>{B.training ? '+' + k(B.training) : '—'}</span></div>
         <div className="row between" style={{ borderTop: '1px solid var(--sep)', marginTop: 6, paddingTop: 6, fontWeight: 600 }}><span>Total</span><span>{k(B.total)} kcal</span></div>
         <div className="small dim" style={{ marginTop: 6 }}>{prefs.kcalGoal ? 'Meta fijada a mano.' : `Meta: ${GOAL_TEXT[S.profile?.goal] || 'Mantenimiento'}`}. Es una estimación: ajustala si en 2–3 semanas tu peso no va hacia donde querés.</div>

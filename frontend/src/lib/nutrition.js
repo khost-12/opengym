@@ -2,6 +2,7 @@
 // Todo opcional en el estado (S.food, S.foods, S.nutrition): una app vieja sigue igual.
 import { bmr, proteinG } from './profile.js'
 import { uid } from './format.js'
+import { stepsKcal } from './watch.js'
 
 export const MEALS = [
   { id: 'breakfast', label: 'Desayuno' },
@@ -65,7 +66,9 @@ export function dayBudget(S = {}, d) {
   if (basal == null) return null
   const prefs = nutritionPrefs(S)
   const factor = LIFESTYLES.find(l => l.value === prefs.lifestyle).factor
-  const daily = Math.round(basal * (factor - 1))
+  // Con pasos reales del reloj (Health Connect) se usan esos; si no, el nivel de actividad elegido.
+  const steps = S.watch?.days?.[d]?.steps || 0
+  const daily = steps > 0 ? Math.round(basal * 0.1) + stepsKcal(steps, kg) : Math.round(basal * (factor - 1))
   const workouts = (S.workouts || []).filter(w => w.d === d)
   const training = workouts.reduce((n, w) => n + workoutKcal(w, kg), 0)
   const total = basal + daily + training
@@ -74,7 +77,7 @@ export function dayBudget(S = {}, d) {
   const protein = proteinG({ ...p, weightKg: kg }) || Math.round(kg * 1.8)
   const fat = Math.round((target * 0.25) / 9)
   const carbs = Math.max(0, Math.round((target - protein * 4 - fat * 9) / 4))
-  return { kg, basal, daily, training, workouts: workouts.length, total, delta: prefs.kcalGoal ? 0 : delta, target, macros: { p: protein, c: carbs, f: fat } }
+  return { kg, basal, daily, steps, dailySource: steps > 0 ? 'watch' : 'lifestyle', training, workouts: workouts.length, total, delta: prefs.kcalGoal ? 0 : delta, target, macros: { p: protein, c: carbs, f: fat } }
 }
 
 const r1 = x => Math.round(x * 10) / 10

@@ -28,6 +28,12 @@ describe('peso y gasto', () => {
     expect(rest.target).toBe(rest.total + 300)
     expect(rest.macros.p).toBe(142)
   })
+  it('con pasos del reloj usa los pasos reales', () => {
+    const b = dayBudget({ profile, watch: { days: { '2026-12-15': { steps: 10000 } } } }, '2026-12-15')
+    expect(b.dailySource).toBe('watch')
+    expect(b.daily).toBe(170 + 355)   // 10 % del basal + 10.000 pasos × 71 kg × 0,0005
+    expect(dayBudget({ profile }, '2026-12-15').dailySource).toBe('lifestyle')
+  })
   it('sin perfil no inventa números; meta manual pisa la calculada', () => {
     expect(dayBudget({}, '2026-12-15')).toBe(null)
     expect(dayBudget({ profile, nutrition: { kcalGoal: 2500 } }, '2026-12-15').target).toBe(2500)
