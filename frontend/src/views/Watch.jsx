@@ -1,5 +1,6 @@
 // Gym-Bro — Reloj: datos de Mi Fitness vía Health Connect y su análisis.
 import { dayLabel } from '../lib/day-label.js'
+import { TONE, readinessTone, trendTone } from '../lib/tone.js'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -13,12 +14,11 @@ import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
 import { vibrate } from '../lib/haptics.js'
 
-const COL = { good: 'var(--acc)', ok: 'var(--yellow)', low: 'var(--orange)' }
-const ZCOL = ['#6b7280', 'var(--blue)', 'var(--acc)', 'var(--orange)', 'var(--red)']
+const ZCOL = ['#6b7280', 'var(--blue)', 'var(--green)', 'var(--orange)', 'var(--red)']
 const n = x => (x == null ? '—' : Math.round(x).toLocaleString('es-AR'))
 const delta = (a, b, unit = '', good = 1) => {
   if (a == null || b == null || a === b) return null
-  const d = a - b, col = d * good > 0 ? 'var(--acc)' : 'var(--orange)'
+  const d = a - b, col = TONE[trendTone(d, good)]
   return <span style={{ color: col, fontSize: 13 }}> {d > 0 ? '▲' : '▼'} {Math.abs(Math.round(d)).toLocaleString('es-AR')}{unit}</span>
 }
 
@@ -79,7 +79,7 @@ export default function Watch() {
       {st?.available && !st.granted && <><div style={{ height: 8 }} /><Button onClick={watchOpenSettings}>Abrir permisos de Health Connect</Button></>}
     </div> : <>
       <div className="card" style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-        <ProgressRing value={(r?.score || 0) / 100} size={96} stroke={9} color={COL[r?.level] || 'var(--surface-3)'}>
+        <ProgressRing value={(r?.score || 0) / 100} size={96} stroke={9} color={TONE[readinessTone(r?.level)] || 'var(--surface-3)'}>
           <div className="ring-big" style={{ fontSize: 26 }}>{r ? r.score : '—'}</div><div className="ring-sm">hoy</div>
         </ProgressRing>
         <div style={{ flex: 1 }}>
@@ -103,10 +103,11 @@ export default function Watch() {
         <div className="row between"><span className="dim">Pasos por día</span><span>{n(ws.steps)}{delta(ws.steps, ws.stepsPrev)}</span></div>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 70, marginTop: 12 }}>
           {week.map(d => <div key={d} style={{ flex: 1, textAlign: 'center' }}>
-            <div style={{ height: Math.max(3, (w.days[d]?.steps || 0) / maxSteps * 56), background: (w.days[d]?.steps || 0) >= 8000 ? 'var(--acc)' : 'var(--surface-3)', borderRadius: 4 }} />
+            <div style={{ height: Math.max(3, (w.days[d]?.steps || 0) / maxSteps * 56), background: (w.days[d]?.steps || 0) >= 8000 ? TONE.good : 'var(--surface-3)', borderRadius: 4 }} />
             <div className="small dim" style={{ fontSize: 11 }}>{dayLabel(d)}</div>
           </div>)}
         </div>
+        <div className="small dim row" style={{ gap: 6, marginTop: 8 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: TONE.good, flex: 'none' }} />Pasos por día · en verde, 8.000 o más</div>
       </div>
 
       <div className="card">
