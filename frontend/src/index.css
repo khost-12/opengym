@@ -925,3 +925,5 @@ h4.sec{
 
 /* Inicio: "Empezar" de hoy es el botón principal de la pantalla */
 .today-row .today-go{flex:none;width:auto;min-height:44px;padding:10px 14px;font-size:16px;border-radius:999px}
+/* inside a card the icon buttons need their own fill, or they vanish into the card */
+.card .iconbtn{background:var(--surface-2)}

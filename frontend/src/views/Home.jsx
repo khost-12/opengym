@@ -109,8 +109,10 @@ export default function Home() {
       <div className="row between" style={{ marginBottom: 6 }}>
         <h2 style={{ margin: 0 }}>{t('Body weight')}</h2>
         <div className="row" style={{ gap: 8 }}>
-          <Button size="sm" icon="target" style={S.targetW ? { color: 'var(--yellow)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
-          <Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
+          {/* Registrar is the action you do weekly; the goal is set once, so it is just an icon
+              (its value is already spelled out under the weight) */}
+          <button className="iconbtn" aria-label={t('Goal')} style={S.targetW ? { color: 'var(--yellow)' } : undefined} onClick={goalSheet}><Icon name="target" /></button>
+          <Button variant="tinted" size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
         </div>
       </div>
       {bw ? <>
