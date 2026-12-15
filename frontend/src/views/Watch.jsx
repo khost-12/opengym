@@ -1,5 +1,6 @@
 // Gym-Bro — Reloj: datos de Mi Fitness vía Health Connect y su análisis.
 import { dayLabel } from '../lib/day-label.js'
+import { pct } from '../lib/nbsp.js'
 import { TONE, readinessTone, trendTone } from '../lib/tone.js'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -114,7 +115,7 @@ export default function Watch() {
       <div className="card">
         <h2>¿Rendís mejor si dormís bien?</h2>
         {svp.enough
-          ? <div>{svp.diff >= 0 ? <>Después de dormir 7 h o más movés <b style={{ color: 'var(--acc-text)' }}>{svp.diff} % más volumen</b> en la misma rutina.</> : <>Curioso: dormir 7 h o más no te dio más volumen ({svp.diff} %). Sumá más semanas para confirmarlo.</>}
+          ? <div>{svp.diff >= 0 ? <>Después de dormir 7 h o más movés <b style={{ color: 'var(--acc-text)' }}>{pct(svp.diff)} más volumen</b> en la misma rutina.</> : <>Curioso: dormir 7 h o más no te dio más volumen ({pct(svp.diff)}). Sumá más semanas para confirmarlo.</>}
             <div className="small dim" style={{ marginTop: 4 }}>{svp.good} entrenos con buen sueño vs {svp.bad} con poco.</div></div>
           : <div className="dim">Necesito al menos 2 entrenos con 7 h o más de sueño y 2 con menos para comparar (llevo {svp.good} y {svp.bad}).</div>}
       </div>

@@ -60,7 +60,7 @@ describe('análisis', () => {
   it('readiness con buen y mal descanso', () => {
     expect(readiness({ ...days, '2026-12-15': { rest: 60, sleep: { min: 470 } } }, '2026-12-15').level).toBe('good')
     const low = readiness({ ...days, '2026-12-15': { rest: 68, sleep: { min: 300 } } }, '2026-12-15')
-    expect(low.level).toBe('low'); expect(low.why).toMatch(/5 h 00/)
+    expect(low.level).toBe('low'); expect(low.why).toMatch(/5\u00a0h\u00a000/)
     expect(readiness({}, '2026-12-15')).toBe(null)
   })
   it('promedios semanales', () => {
@@ -75,7 +75,7 @@ describe('análisis', () => {
   })
   it('kcal de pasos y formato', () => {
     expect(stepsKcal(10000, 70)).toBe(350)
-    expect(fmtMin(452)).toBe('7 h 32')
+    expect(fmtMin(452)).toBe('7\u00a0h\u00a032')
   })
 })
 

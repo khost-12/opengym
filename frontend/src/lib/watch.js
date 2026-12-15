@@ -108,7 +108,8 @@ export function readiness(days = {}, today) {
   return { score, level, text, why: why.join(' · ') }
 }
 
-export const fmtMin = m => `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, '0')}`
+// no-break spaces: "7 h 32" never splits across lines
+export const fmtMin = m => `${Math.floor(m / 60)}\u00a0h\u00a0${String(Math.round(m % 60)).padStart(2, '0')}`
 
 // Promedios de la última semana contra la anterior.
 export function weekStats(days = {}, today) {
