@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { timePrefs, defaultsFor } from './lib/time-prefs.js'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, allExercises, equipmentOf } from './lib/exercises.js'
@@ -499,12 +500,14 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit }) {
 function ExConfig({ ex, existing, onSave, onDelete, close, routine }) {
   const st = useStore(s => s.S)
   const cardio = isCardio(ex.id)
-  const [c, setC] = useState(existing || defaultConfig(ex.id))
+  const tp = timePrefs(st)
+  const baseCfg = m => cardio || m === 'cardio' ? defaultConfig(ex.id, m) : defaultsFor(m || modeOf({ id: ex.id }), tp)
+  const [c, setC] = useState(existing || baseCfg())
   // Cardio keeps its own duration+speed form; the reps/time choice (issue #16) is offered for
   // everything else, which is where the gap was — planks, hangs, wall sits, loaded carries.
   const mode = cardio ? 'cardio' : modeOf({ ...c, id: ex.id })
   // Keep whatever the other mode already had (sets, weight) and fill only what is missing.
-  const setMode = m => setC(x => ({ ...defaultConfig(ex.id, m), ...x, mode: m }))
+  const setMode = m => setC(x => ({ ...baseCfg(m), ...x, mode: m }))
   const [schemeTxt, setSchemeTxt] = useState(existing?.repsPlan ? existing.repsPlan.join(', ') : '')
   const [weightsTxt, setWeightsTxt] = useState(existing?.weightPlan ? existing.weightPlan.join(' / ') : '')
   const scheme = parseScheme(schemeTxt)
@@ -518,7 +521,7 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine }) {
     if (c.prog) prog.prog = c.prog
     if (c.inc > 0) prog.inc = c.inc
     if (cardio) onSave({ sets, min: Math.max(1, Math.round(c.min) || 20), speed: Math.max(0, c.speed || 8) })
-    else if (mode === 'time') onSave({ sets, mode: 'time', sec: Math.max(1, Math.round(c.sec) || 45), weight: Math.max(0, c.weight || 0), ...prog })
+    else if (mode === 'time') onSave({ sets, mode: 'time', sec: Math.max(1, Math.round(c.sec) || tp.timedSec), weight: Math.max(0, c.weight || 0), ...prog })
     else {
       const reps = Math.max(1, Math.round(c.reps) || 10)
       const out = { sets, mode: 'reps', reps, weight: Math.max(0, c.weight || 0), ...prog }

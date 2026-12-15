@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { timePrefs, restAfterSet } from '../lib/time-prefs.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -165,7 +166,7 @@ function ActiveWorkout() {
     const l = e.sets[e.sets.length - 1]
     const m = modeOf({ ...(e.target || {}), id: e.id })
     if (m === 'cardio') e.sets.push({ min: l ? l.min : (e.target.min || 20), speed: l ? l.speed : (e.target.speed || 8), done: false })
-    else if (m === 'time') e.sets.push({ sec: l ? l.sec : (e.target.sec || 45), w: l ? (l.w || 0) : (e.target.weight || 0), done: false })
+    else if (m === 'time') e.sets.push({ sec: l ? l.sec : (e.target.sec || timePrefs(S).timedSec), w: l ? (l.w || 0) : (e.target.weight || 0), done: false })
     else e.sets.push({ w: l ? l.w : 0, r: l ? l.r : e.target.reps, done: false })
   })
   const removeSet = idx => mutEntry(idx, e => { if (e.sets.length > 1) e.sets.pop() })
@@ -176,10 +177,14 @@ function ActiveWorkout() {
   // behave exactly as they do for a reps set.
   const startTimed = (idx, i) => {
     const e = A.entries[idx]
-    useUI.getState().startWork(e.sets[i].sec || 45, exOr(e.id).n, elapsed => {
+    const go = () => useUI.getState().startWork(e.sets[i].sec || timePrefs(S).timedSec, exOr(e.id).n, elapsed => {
       mutEntry(idx, en => { en.sets[i].sec = elapsed })
       if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i)
     })
+    // Cuenta regresiva opcional (Ajustes → Tiempos) para acomodarse antes de una plancha, etc.
+    const prep = timePrefs(S).prepSec
+    if (prep > 0) useUI.getState().startWork(prep, t('Get ready…'), go)
+    else go()
   }
 
   const toggle = (idx, i) => {
@@ -193,7 +198,8 @@ function ActiveWorkout() {
         beep(S.sound, 1040, 0.12); vibrate(30)
         const isLastExInUnit = idx === unit[unit.length - 1]
         const unitDone = unit.every(ui => (ui === idx ? e : A.entries[ui]).sets.every(x => x.done))
-        if (isLastExInUnit && !unitDone) startRest(S.restSec)
+        const restS = restAfterSet({ isLastExInUnit, unitDone, isLastUnit }, timePrefs(S))
+        if (restS > 0) startRest(restS)
         else if (unitDone) stopRest()
         if (unitDone && isLastUnit) workoutDone = true      // last exercise's last set → done
         // Only reps training has a "working weight" worth confirming — a bodyweight plank

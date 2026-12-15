@@ -9,12 +9,14 @@ import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { MOBILE, shareExport, syncReminder } from '../lib/mobile.js'
 import { loadStarterPlan, confirmSheet, importFromApp } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
+import { timePrefs, setTimePref, TIME_OPTIONS, fmtTime } from '../lib/time-prefs.js'
 import { bmi, bmiCategory, calories, GOALS, LEVELS } from '../lib/profile.js'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField } from '../components/ui.jsx'
 
 export default function Settings() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const tp = timePrefs(S)
   const { update, replaceState } = useStore()
   const toast = useUI(s => s.toast)
   const fileRef = useRef(null)
@@ -75,11 +77,22 @@ export default function Settings() {
       </Row>
     </Section>
 
+    {/* ---------- tiempos (preestablecidos para este usuario) ---------- */}
+    <Section title={t('Times')} footer={t('Your presets: used for every new exercise and every workout. Routines you already set up keep their own values.')}>
+      {[
+        ['restSec', 'timer', 'var(--orange)', t('Rest between sets')],
+        ['restExSec', 'timer', 'var(--yellow)', t('Rest between exercises')],
+        ['timedSec', 'figureStrength', 'var(--teal)', t('Timed exercise length')],
+        ['prepSec', 'bell', 'var(--pink)', t('Countdown before a timed set')],
+        ['sets', 'dumbbell', 'var(--blue)', t('Default sets')],
+        ['reps', 'dumbbell', 'var(--purple)', t('Default reps')],
+      ].map(([k, icon, tint, title]) => <SelectRow key={k} icon={icon} iconTint={tint} title={title} sheetTitle={title}
+        value={tp[k]} onChange={v => update(s => { setTimePref(s, k, v) })}
+        options={[...new Set([...TIME_OPTIONS[k], tp[k]])].sort((a, b) => a - b).map(v => ({ value: v, label: (k === 'sets' || k === 'reps') ? String(v) : (v === 0 ? t('Off') : fmtTime(v)) }))} />)}
+    </Section>
+
     {/* ---------- during a workout ---------- */}
     <Section title={t('During a workout')} footer={wakeOK ? t('The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.') : null}>
-      <SelectRow icon="timer" iconTint="var(--orange)" title={t('Rest timer')}
-        value={S.restSec} onChange={v => update(s => { s.restSec = v })}
-        options={[60, 90, 120, 150, 180].map(v => ({ value: v, label: v + 's' }))} />
       {(wakeOK || !MOBILE) && (
         <Row icon="sun" iconTint="var(--yellow)" title={t('Keep screen awake')}
           subtitle={wakeOK ? null : t('Not supported in this browser.')}>
