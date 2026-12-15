@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { exOr } from '../lib/exercises.js'
 import { uid } from '../lib/format.js'
@@ -9,6 +9,8 @@ import { Thumb } from '../components/Media.jsx'
 import { glyphPicker, exercisePicker, exConfigSheet, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { glyphOf } from '../lib/glyphs.js'
+import { moveExercise, dropIndex, shiftFor } from '../lib/reorder.js'
+import { vibrate } from '../lib/haptics.js'
 import { Button, SelectRow } from '../components/ui.jsx'
 import { POLICIES_FOR, POLICY_NAME, POLICY_DESC } from '../lib/progression.js'
 import BodyMap from '../components/BodyMap.jsx'
@@ -20,11 +22,35 @@ export default function RoutineEdit() {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const r = S.routines.find(x => x.id === id)
+  // Arrastre: { from, to, dy, h } mientras el dedo mueve una fila por la manija.
+  const [drag, setDrag] = useState(null)
+  const listRef = useRef(null)
+  const dragRef = useRef(null)
   useEffect(() => { if (!r) nav('/plan') }, [!!r])
   if (!r) return null
 
   const edit = fn => update(s => { fn(s.routines.find(x => x.id === id).ex) })
-  const move = (i, dir) => edit(ex => { const j = i + dir; if (j < 0 || j >= ex.length) return;[ex[i], ex[j]] = [ex[j], ex[i]]; cleanupSg(ex) })
+  const startDrag = (i, ev) => {
+    ev.stopPropagation(); ev.preventDefault()
+    const rows = [...(listRef.current?.children || [])]
+    const rects = rows.map(el => el.getBoundingClientRect())
+    const d = { from: i, to: i, y0: ev.clientY, dy: 0, h: (rects[i]?.height || 64) + (rects.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 0), centers: rects.map(b => b.top + b.height / 2) }
+    dragRef.current = d; setDrag(d); vibrate('select')
+    const onMove = e => {
+      const c = dragRef.current; if (!c) return
+      e.preventDefault()
+      const dy = e.clientY - c.y0
+      const to = dropIndex(c.centers, c.from, c.centers[c.from] + dy)
+      if (to !== c.to) vibrate('select')
+      dragRef.current = { ...c, dy, to }; setDrag(dragRef.current)
+    }
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp)
+      const c = dragRef.current; dragRef.current = null; setDrag(null)
+      if (c && c.to !== c.from) { edit(ex => moveExercise(ex, c.from, c.to)); vibrate('tap') }
+    }
+    window.addEventListener('pointermove', onMove, { passive: false }); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp)
+  }
   const toggleLink = i => edit(ex => {
     if (i < 1) return
     const cur = ex[i], prev = ex[i - 1]
@@ -56,12 +82,15 @@ export default function RoutineEdit() {
       {t('Applies to every exercise in this routine that does not set its own rule.')}
     </div>
 
-    {r.ex.length ? <div className="list">{r.ex.map((e, i) => {
+    {r.ex.length ? <div className="list" ref={listRef}>{r.ex.map((e, i) => {
       // An unresolvable id is shown rather than skipped — hiding it left an entry you
       // could neither see nor delete, but that still turned up in the workout.
       const ex = exOr(e.id)
       const linkedPrev = i > 0 && e.sg && r.ex[i - 1].sg === e.sg
-      return <div key={i}>
+      const st = drag ? (i === drag.from
+        ? { transform: `translateY(${drag.dy}px) scale(1.02)`, zIndex: 5, position: 'relative', boxShadow: '0 10px 30px rgba(0,0,0,.5)', borderRadius: 14 }
+        : { transform: `translateY(${shiftFor(i, drag.from, drag.to, drag.h)}px)`, transition: 'transform .18s ease' }) : null
+      return <div key={i} style={st} className={drag?.from === i ? 'dragging' : ''}>
         {unitFirst.has(i) && <div className="ss-label"><Icon name="link" />{t('Superset')}</div>}
         <div className={'item' + (inSS.has(i) ? ' in-ss' : '')} onClick={() => {
           exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, sg: x[i].sg, ...cfg } }), () => edit(x => { x.splice(i, 1); cleanupSg(x) }), r)
@@ -70,10 +99,9 @@ export default function RoutineEdit() {
           <div className="grow"><div className="tt capitalize">{ex.n}</div><div className="ss">{exLine(e, S.unit)}</div></div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 'none', alignItems: 'center' }}>
             {i > 0 && <button className={'iconbtn' + (linkedPrev ? ' on-ss' : '')} title={t('Superset with exercise above')} style={{ width: 32, height: 28, borderRadius: 8, fontSize: 15 }} onClick={ev => { ev.stopPropagation(); toggleLink(i) }}><Icon name="link" /></button>}
-            <div style={{ display: 'flex', gap: 2 }}>
-              <button className="iconbtn" aria-label="Move up" style={{ width: 28, height: 24, borderRadius: 7, fontSize: 12 }} onClick={ev => { ev.stopPropagation(); move(i, -1) }}><Icon name="chevronUp" /></button>
-              <button className="iconbtn" aria-label="Move down" style={{ width: 28, height: 24, borderRadius: 7, fontSize: 12 }} onClick={ev => { ev.stopPropagation(); move(i, 1) }}><Icon name="chevronDown" /></button>
-            </div>
+            <button className="iconbtn drag-handle" aria-label={t('Drag to reorder')} title={t('Drag to reorder')}
+              style={{ width: 40, height: 40, borderRadius: 10, fontSize: 20, touchAction: 'none', cursor: 'grab' }}
+              onClick={ev => ev.stopPropagation()} onPointerDown={ev => startDrag(i, ev)}><Icon name="grip" /></button>
           </div>
         </div>
       </div>
@@ -93,7 +121,7 @@ export default function RoutineEdit() {
       </div>
     })()}
 
-    <div className="small dim row" style={{ margin: '10px 2px', gap: 5 }}><Icon name="link" style={{ fontSize: 13 }} />{t('Tap the link button on an exercise to superset it with the one above — you’ll do them back-to-back.')}</div>
+    <div className="small dim row" style={{ margin: '10px 2px', gap: 5 }}><Icon name="link" style={{ fontSize: 13 }} />{t('Drag to reorder')} (⋮⋮). {t('Tap the link button on an exercise to superset it with the one above — you’ll do them back-to-back.')}</div>
     <Button variant="primary" onClick={() => exercisePicker(ex => exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r))} icon="plus">{t('Add exercise')}</Button>
     <div style={{ height: 10 }} />
     <Button variant="danger" onClick={() => confirmSheet({
