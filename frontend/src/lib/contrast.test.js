@@ -27,3 +27,20 @@ for (const [name, T] of [['dark', dark], ['light', light]]) {
     }
   })
 }
+
+describe('accent used as text (default lime accent)', () => {
+  const darkGreen = dark.green
+  const lightText = tokens(css, ':root[data-theme="light"][data-accent="lime"]')['acc-text']
+  it('dark: green text on the black background and on cards', () => {
+    expect(contrast(darkGreen, dark.bg)).toBeGreaterThanOrEqual(AA)
+    expect(contrast(darkGreen, dark.surface)).toBeGreaterThanOrEqual(AA)
+  })
+  it('light: darker green text on white and on the grey background', () => {
+    expect(contrast(lightText, light.surface)).toBeGreaterThanOrEqual(AA)
+    expect(contrast(lightText, light.bg)).toBeGreaterThanOrEqual(AA)
+  })
+  it('light: filled green buttons use black labels', () => {
+    expect(tokens(css, ':root[data-theme="light"][data-accent="teal"]')['on-acc']).toBe('#000')
+    expect(contrast('#000000', light.green)).toBeGreaterThanOrEqual(AA)
+  })
+})

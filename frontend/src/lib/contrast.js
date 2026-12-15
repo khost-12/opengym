@@ -31,10 +31,15 @@ export function contrast(fg, bg) {
 
 // Pull `--name: value` pairs out of one CSS rule body.
 export function tokens(css, selector) {
-  const i = css.indexOf(selector + ' {') >= 0 ? css.indexOf(selector + ' {') : css.indexOf(selector + '{')
-  if (i < 0) return {}
+  const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const m0 = new RegExp(esc + '\\s*\\{').exec(css)
+  if (!m0) return {}
+  const i = m0.index
   const body = css.slice(css.indexOf('{', i) + 1, css.indexOf('}', i))
   const out = {}
-  for (const m of body.matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/gi)) out[m[1]] = m[2].replace(/\/\*.*?\*\//g, '').trim()
+  for (const decl of body.replace(/\/\*[\s\S]*?\*\//g, '').split(';')) {
+    const m = decl.match(/--([a-z0-9-]+)\s*:\s*(.+)/i)
+    if (m) out[m[1]] = m[2].trim()
+  }
   return out
 }
