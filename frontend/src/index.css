@@ -568,7 +568,10 @@ h4.sec{
 }
 .setrow .setck .icn{font-size:20px;--icon-stroke:2.6}
 .setrow .setck.on{background:var(--acc);color:var(--on-acc);box-shadow:none;animation:gb-check .38s var(--gb-spring)}
-.setrow.done{opacity:.45}
+/* a finished set stays fully readable (you check it to pick the next weight): it turns
+   green instead of fading out */
+.setrow.done .stp{background:var(--acc-soft)}
+.setrow.done .stp button{color:var(--acc)}
 .setline2{flex:1 0 100%;display:flex;align-items:center;gap:10px;padding-right:calc(var(--touch) + 8px)}
 .setline2-l{font-size:12px;color:var(--label-2);text-transform:uppercase;letter-spacing:.045em;font-weight:500;min-width:44px}
 .setline2 .stp{flex:1}
@@ -599,9 +602,8 @@ h4.sec{
 /* --- rest timer --- */
 #timer{
   position:fixed;left:12px;right:12px;bottom:calc(88px + var(--sab));z-index:60;
-  /* nearly opaque: the set rows underneath were reading through the old 82% and made the
-     clock hard to pick out mid-set. The blur stays, so it still sits above the page. */
-  background:color-mix(in srgb,var(--surface) 97%,transparent);
+  /* opaque: at 97% the buttons underneath still read through behind the clock */
+  background:var(--surface);
   backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
   border-radius:var(--r-lg);padding:12px 14px;
   display:flex;align-items:center;gap:12px;
