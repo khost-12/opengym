@@ -51,6 +51,7 @@
   /* geometry */
   --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px; --r-card:14px;
   --pad:16px;
+  --touch:48px;   /* minimum touch size: Android asks for 48 dp */
   --icon-stroke:1.7;
 
   /* motion */
@@ -177,7 +178,7 @@ body.resting #app{padding-bottom:calc(250px + var(--sab))}
 .hdr .sub{color:var(--label-2);font-size:15px;letter-spacing:-.006em;margin-top:4px}
 
 .iconbtn{
-  width:36px;height:36px;border-radius:50%;flex:none;
+  width:44px;height:44px;border-radius:50%;flex:none;
   background:var(--surface);color:var(--label);
   display:flex;align-items:center;justify-content:center;font-size:18px;
   transition:background var(--fast),transform var(--fast);
@@ -262,7 +263,7 @@ h4.sec{
 .btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
 .btn.ghost,.btn.plain{background:none;color:var(--acc);font-weight:400}
 .btn.ghost:active,.btn.plain:active{background:var(--surface-2)}
-.btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
+.btn.sm{min-height:44px;padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
 .btn.sm .icn{font-size:16px}
 .btn.xs{padding:5px 10px;width:auto;font-size:13px;border-radius:7px;gap:4px}
 .btn:disabled{opacity:.32;pointer-events:none}
@@ -363,7 +364,7 @@ h4.sec{
 }
 .chips::-webkit-scrollbar{display:none}
 .chip{
-  flex:none;padding:6px 13px;border-radius:99px;background:var(--surface);
+  flex:none;min-height:40px;padding:8px 14px;border-radius:99px;background:var(--surface);
   font-size:14px;font-weight:400;color:var(--label);text-transform:capitalize;
   letter-spacing:-.006em;transition:background var(--fast),color var(--fast);
 }
@@ -544,40 +545,34 @@ h4.sec{
 
 .sethead{
   display:flex;align-items:center;gap:8px;padding:0 0 6px;
-  font-size:11px;color:var(--label-3);font-weight:500;text-transform:uppercase;letter-spacing:.045em;
+  font-size:12px;color:var(--label-2);font-weight:500;text-transform:uppercase;letter-spacing:.045em;
 }
-.sethead .n-sp{width:24px;flex:none}
-.sethead .w-sp{flex:1.4;text-align:center}
-.sethead .r-sp{flex:1;text-align:center}
-.sethead .eff-sp{text-align:center}
-.sethead .ck-sp{width:30px;flex:none}
-.setrow{display:flex;align-items:center;gap:8px;padding:7px 0;position:relative}
+.sethead .w-sp{flex:1.25;min-width:0;text-align:center}
+.sethead .r-sp{flex:1;min-width:0;text-align:center}
+.sethead .ck-sp{width:var(--touch);flex:none}
+/* One-handed: every control in a set row is 48 px tall. Weight and reps share the first line
+   with the set button; effort or a timed set's start button gets a second line (lib/set-row.js). */
+.setrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;position:relative}
 .setrow+.setrow::before{
-  content:'';position:absolute;left:32px;right:0;top:0;height:var(--hair);background:var(--sep);
+  content:'';position:absolute;left:0;right:0;top:0;height:var(--hair);background:var(--sep);
 }
-.setrow .n{
-  width:24px;height:24px;border-radius:50%;background:var(--surface-2);color:var(--label-2);
-  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex:none;
-  transition:background var(--fast),color var(--fast);
-}
-.setrow .stp.w{flex:1.4;min-width:0}
+.setrow .stp.w{flex:1.25;min-width:0}
 .setrow .stp.r{flex:1;min-width:0}
-.setrow .stp.eff{flex:1.1;min-width:0}
-.setrow .stp button{width:32px;height:40px}
-/* a 3rd stepper (RIR) needs narrower buttons and a tighter row gap to fit next to weight+reps
-   on narrow phones, same technique as the exercise-config sheet's three-steppers-in-a-row
-   (.cfgrow below) — RIR's own value is short ("1.5") so its buttons shrink the most, weight/reps
-   just enough to make room since their values ("82.5", "12") need more of what's left.
-   The header shares the numbers so its labels stay centred over the steppers they name. */
-.setrow.eff3,.sethead.eff3{gap:6px}
-.setrow.eff3 .stp.w,.sethead.eff3 .w-sp{flex:1.2}
-.setrow.eff3 .stp.r,.sethead.eff3 .r-sp{flex:1}
-.setrow.eff3 .stp.eff,.sethead.eff3 .eff-sp{flex:.85}
-.setrow.eff3 .stp button{width:23px}
-.setrow.eff3 .stp.eff button{width:20px}
-.setrow.eff3 .stp .num{font-size:14px}
-.setrow.done .n{background:var(--acc);color:var(--on-acc)}
+.setrow .stp button{width:40px;height:var(--touch)}
+.setrow .setck{
+  width:var(--touch);height:var(--touch);border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--surface-2);color:var(--label);font-size:17px;font-weight:600;
+  font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 2px var(--label-4);
+  transition:background var(--fast),box-shadow var(--fast),color var(--fast);
+}
+.setrow .setck .icn{font-size:20px;--icon-stroke:2.6}
+.setrow .setck.on{background:var(--acc);color:var(--on-acc);box-shadow:none;animation:gb-check .38s var(--gb-spring)}
 .setrow.done{opacity:.45}
+.setline2{flex:1 0 100%;display:flex;align-items:center;gap:10px;padding-right:calc(var(--touch) + 8px)}
+.setline2-l{font-size:12px;color:var(--label-2);text-transform:uppercase;letter-spacing:.045em;font-weight:500;min-width:44px}
+.setline2 .stp{flex:1}
+.setline2 .stp button{width:var(--touch)}
 /* why the next target is what it is (issue #17) */
 .progline{
   display:flex;align-items:flex-start;gap:7px;margin:6px 0 2px;
@@ -588,12 +583,12 @@ h4.sec{
 
 /* start a timed set (issue #16) — sits where you'd otherwise reach for the checkbox */
 .setrow .setgo{
-  width:30px;height:30px;border-radius:50%;flex:none;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--surface-2);color:var(--acc);font-size:14px;
+  flex:1 0 100%;height:var(--touch);border-radius:var(--r);margin-right:calc(var(--touch) + 8px);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--acc-soft);color:var(--acc);font-size:16px;font-weight:600;
   transition:background var(--fast),opacity var(--fast);
 }
-.setrow .setgo:disabled{opacity:.3;cursor:default}
+.setrow .setgo:disabled{opacity:.4;cursor:default}
 .setrow .setgo:not(:disabled):active{background:var(--surface-3)}
 /* exercise-config sheet: three steppers side by side on narrow phones */
 .cfgrow{gap:8px}

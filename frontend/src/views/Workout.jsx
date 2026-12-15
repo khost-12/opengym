@@ -12,9 +12,10 @@ import { api } from '../lib/api.js'
 import Media from '../components/Media.jsx'
 import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, topWeightSheet, finishWorkout, workoutCompleteSheet, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button, Check, NumberField } from '../components/ui.jsx'
+import { Button, NumberField } from '../components/ui.jsx'
 import { nextPrescription, applyPrescription } from '../lib/progression.js'
 import { glyphOf } from '../lib/glyphs.js'
+import { setRowLayout } from '../lib/set-row.js'
 
 /* ---------- start chooser (no active workout) ---------- */
 function StartChooser() {
@@ -84,6 +85,7 @@ function ExerciseBlock({ entryIdx, compact, onToggle, onField, onAddSet, onRemov
   const col3 = mode === 'reps' && eff ? { ...eff, eff: kind, dec: true, opt: true, hd: t(eff.hd) } : null
   // The effort column walks its own scale — see stepEffort. Weight and reps step up from 0
   // with no ceiling, as they always did.
+  const layout = setRowLayout({ timed, effort: !!col3 })
   const bump = (s, i, col, dir) => {
     if (col.eff) return onField(i, col.f, stepEffort(col.eff, s[col.f], dir))
     onField(i, col.f, Math.max(0, Math.round(((s[col.f] || 0) + dir * col.step) * 100) / 100))
@@ -118,17 +120,22 @@ function ExerciseBlock({ entryIdx, compact, onToggle, onField, onAddSet, onRemov
     </div>}
     <div className="card" style={{ marginTop: 10, marginBottom: 0 }}>
       {/* the header carries the same eff3 sizing as the rows, or the labels drift off their columns */}
-      <div className={'sethead' + (col3 ? ' eff3' : '')}><span className="n-sp" /><span className="w-sp">{col1.hd}</span><span className="r-sp">{col2.hd}</span>{col3 && <span className="eff-sp">{col3.hd}</span>}{timed && <span className="ck-sp" />}<span className="ck-sp" /></div>
-      {entry.sets.map((s, i) => <div key={i} className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '')}>
-        <div className="n">{i + 1}</div>
+      {/* weight and reps share the first line with the set button; a third control drops to a
+          second line so nothing shrinks under a 48 px touch height (lib/set-row.js) */}
+      <div className="sethead"><span className="w-sp">{col1.hd}</span><span className="r-sp">{col2.hd}</span><span className="ck-sp" /></div>
+      {entry.sets.map((s, i) => <div key={i} className={'setrow' + (s.done ? ' done' : '') + (layout.lines > 1 ? ' two' : '')}>
         {cell(s, i, col1, 'w')}
         {cell(s, i, col2, 'r')}
-        {col3 && cell(s, i, col3, 'eff')}
+        {/* the set number lives in its own button: tap it to check the set off */}
+        <button className={'setck' + (s.done ? ' on' : '')} role="checkbox" aria-checked={!!s.done}
+          aria-label={t('Set') + ' ' + (i + 1)} onClick={() => onToggle(i)}>
+          {s.done ? <Icon name="check" /> : i + 1}
+        </button>
+        {layout.second === 'effort' && <div className="setline2"><span className="setline2-l">{col3.hd}</span>{cell(s, i, col3, 'eff')}</div>}
         {/* A timed set is started, not typed: the timer counts the hold down and checks the
-            set off itself. The checkbox stays for anyone who timed it on their own watch. */}
-        {timed && <button className="setgo" aria-label={t('Start set')} disabled={s.done || !!working}
-          onClick={() => onStartTimed(i)}><Icon name="play" /></button>}
-        <Check checked={s.done} onChange={() => onToggle(i)} />
+            set off itself. The set button stays for anyone who timed it on their own watch. */}
+        {layout.second === 'start' && <button className="setgo" disabled={s.done || !!working}
+          onClick={() => onStartTimed(i)}><Icon name="play" />{t('Start set')}</button>}
       </div>)}
       <div style={{ height: 8 }} />
       <div className="row">
