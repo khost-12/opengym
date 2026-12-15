@@ -5,7 +5,7 @@
 
 /* ---- microinteracción base: todo lo .press se hunde al tocar ---- */
 .press { transition: transform .14s var(--gb-ease), background-color .2s, border-color .2s, opacity .2s; -webkit-tap-highlight-color: transparent; }
-.press:active { transform: scale(.96); }
+.press:active { transform: scale(var(--press-lg)); }
 @keyframes gb-pop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
 .pop { animation: gb-pop .45s var(--gb-spring) both; }
 
@@ -132,13 +132,14 @@
 
 /* ---- microinteracciones globales ---- */
 .btn, .chip, .iconbtn, .item, .seg button, #tabbar button { transition: transform .14s var(--gb-ease), background-color .2s, color .2s; -webkit-tap-highlight-color: transparent; }
-.btn:active, .chip:active, .iconbtn:active, #tabbar button:active { transform: scale(.95); }
-.item:active { transform: scale(.985); }
+.chip:active, .iconbtn:active, #tabbar button:active, .gb-rcard-play:active { transform: scale(var(--press-sm)); }
+.btn:active { transform: scale(var(--press-lg)); }
+.item:active { transform: scale(var(--press-lg)); }
 .chip.on { animation: gb-pop .3s var(--gb-spring); }
 #tabbar button.on .icn { animation: gb-tab .4s var(--gb-spring); }
 @keyframes gb-tab { 0% { transform: translateY(0) scale(1) } 40% { transform: translateY(-4px) scale(1.12) } 100% { transform: none } }
 .chk { transition: transform .15s var(--gb-ease), background-color .2s, border-color .2s; }
-.chk:active { transform: scale(.85); }
+.chk:active { transform: scale(var(--press-sm)); }
 .chk.on { animation: gb-check .38s var(--gb-spring); box-shadow: 0 0 0 0 var(--acc-line); }
 .chk.on .icn { animation: gb-pop .3s var(--gb-spring) both; }
 @keyframes gb-check { 0% { transform: scale(.8); box-shadow: 0 0 0 0 var(--acc-line) } 60% { transform: scale(1.12); box-shadow: 0 0 0 10px transparent } 100% { transform: scale(1) } }
