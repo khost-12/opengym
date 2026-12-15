@@ -82,3 +82,7 @@ export function lastDays(S0, today = new Date(), count = 7) {
 export const MILESTONES = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365]
 export const isMilestone = n => MILESTONES.includes(n)
 export const nextMilestone = n => MILESTONES.find(m => m > n) ?? null
+
+// The flame celebrates a new day added to the streak, once, instead of flickering forever.
+// `seen` is the streak length the person last saw on screen (null the first time).
+export const streakGrew = (seen, n) => n > 0 && seen != null && n > seen

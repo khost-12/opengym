@@ -1,7 +1,7 @@
 // Gym-Bro — card de racha: días seguidos entrenando + anillo de la semana.
 // Los días hechos de la semana se ven en el calendario de Inicio, debajo: no se repiten acá.
-import { useEffect, useRef } from 'react'
-import { currentStreak, bestStreak, isMilestone, nextMilestone } from '../lib/streak.js'
+import { useEffect, useRef, useState } from 'react'
+import { currentStreak, bestStreak, isMilestone, nextMilestone, streakGrew } from '../lib/streak.js'
 import { weekProgress } from '../lib/ring.js'
 import { calendarSheet } from '../sheets.jsx'
 import { success } from '../lib/haptics.js'
@@ -14,6 +14,12 @@ export default function StreakCard({ S }) {
   const wk = weekProgress(S)
   const next = nextMilestone(n)
   const hit = isMilestone(n)
+  // la llama se anima una vez cuando la racha sumó un día desde la última vez que la viste
+  const [grew] = useState(() => {
+    const raw = localStorage.getItem('gb_streak_seen')
+    return streakGrew(raw == null ? null : +raw, n)
+  })
+  useEffect(() => { localStorage.setItem('gb_streak_seen', String(n)) }, [n])
   // festejo una sola vez por hito alcanzado
   const seen = useRef(false)
   useEffect(() => {
@@ -27,7 +33,7 @@ export default function StreakCard({ S }) {
       <div>
         <div className="gb-streak-lbl">Racha</div>
         <div className="gb-streak-n">
-          <Icon name="flame" className={'gb-flame' + (n ? ' lit' : '')} />
+          <Icon name="flame" className={'gb-flame' + (n ? ' lit' : '') + (grew ? ' grew' : '')} />
           <span key={n} className="pop">{n}</span>
           <small>{n === 1 ? 'día' : 'días'}</small>
         </div>

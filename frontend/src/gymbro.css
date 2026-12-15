@@ -73,7 +73,9 @@
 .gb-streak-n > span { display: inline-block; }
 .gb-streak-n small { font-size: 16px; font-weight: 500; color: var(--label-2); letter-spacing: 0; }
 .gb-flame { font-size: 30px; color: var(--label-4); align-self: center; }
-.gb-flame.lit { color: var(--acc-text); filter: drop-shadow(0 0 8px var(--acc-line)); animation: gb-flicker 2.4s ease-in-out infinite; }
+.gb-flame.lit { color: var(--acc-text); filter: drop-shadow(0 0 8px var(--acc-line)); }
+/* only when the streak just grew: three flickers, then still (an endless loop distracts and costs battery) */
+.gb-flame.grew { animation: gb-flicker .8s ease-in-out 3; }
 @keyframes gb-flicker { 0%,100% { transform: scale(1) rotate(0) } 50% { transform: scale(1.08) rotate(-3deg) } }
 .gb-streak.hit { border: 1px solid var(--acc-line); box-shadow: 0 0 30px var(--acc-soft); }
 .gb-streak-sub { font-size: var(--fs-sm); color: var(--label-2); margin-top: 4px; }

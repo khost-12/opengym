@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { currentStreak, bestStreak, lastDays, isMilestone, nextMilestone } from './streak.js'
+import { currentStreak, bestStreak, lastDays, isMilestone, nextMilestone, streakGrew } from './streak.js'
 
 const W = ds => ds.map(d => ({ d }))
 const today = new Date('2026-12-16T18:00:00') // miércoles
@@ -48,5 +48,14 @@ describe('puntitos e hitos', () => {
     expect(isMilestone(7)).toBe(true)
     expect(isMilestone(8)).toBe(false)
     expect(nextMilestone(8)).toBe(14)
+  })
+})
+
+describe('streakGrew', () => {
+  it('only when the streak went up since it was last seen', () => {
+    expect(streakGrew(4, 5)).toBe(true)
+    expect(streakGrew(5, 5)).toBe(false)
+    expect(streakGrew(5, 0)).toBe(false)
+    expect(streakGrew(null, 5)).toBe(false)
   })
 })
